@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBT USP Bahasa Indonesia – SMP GIKI 1 Surabaya</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#0d1b3e;--emerald:#059669;--emerald2:#10b981;
+    --amber:#d97706;--amber2:#f59e0b;--red:#ef4444;
+    --bg:#f0f4ff;--card:#fff;--text:#1e293b;--muted:#64748b;
+    --border:#e2e8f0;--radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+  /* VIOLATION OVERLAY */
+  #violation-overlay{display:none;position:fixed;inset:0;z-index:9999;background:rgba(180,0,0,.97);
+    flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;}
+  #violation-overlay.show{display:flex;}
+  .viol-icon{font-size:72px;margin-bottom:16px;animation:shake .3s infinite;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .viol-title{font-size:26px;font-weight:800;color:#fff;margin-bottom:10px;}
+  .viol-sub{font-size:15px;color:rgba(255,255,255,.85);margin-bottom:8px;}
+  .viol-count{font-size:60px;font-weight:800;color:#ffd700;font-family:'JetBrains Mono',monospace;margin:10px 0;}
+  .viol-label{font-size:13px;color:rgba(255,255,255,.7);margin-bottom:24px;}
+  .viol-btn{background:#ffd700;color:#1a1a1a;border:none;padding:14px 36px;border-radius:12px;
+    font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;}
+
+  /* HEADER */
+  .header{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 60%,#4338ca 100%);color:white;
+    position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(30,27,75,.4);}
+  .header-inner{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .header-badge{background:var(--amber2);color:#1a1a1a;font-weight:800;font-size:11px;
+    padding:3px 10px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase;}
+  .header h1{font-size:15px;font-weight:700;flex:1;}
+  .header h1 span{color:var(--amber2);}
+  #timer{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:600;
+    background:rgba(255,255,255,.12);padding:6px 12px;border-radius:8px;color:#fff;
+    letter-spacing:1px;border:1px solid rgba(255,255,255,.2);transition:background .3s;white-space:nowrap;}
+  #timer.urgent{background:rgba(239,68,68,.4);animation:pulse .8s infinite;}
+  #lock-badge{background:rgba(255,200,0,.2);border:1px solid rgba(255,200,0,.5);color:#ffd700;
+    font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+  .progress-wrap{background:#1e1b4b;padding:0 20px 10px;}
+  .progress-inner{max-width:960px;margin:0 auto;}
+  .progress-info{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.6);margin-bottom:5px;}
+  .progress-bar{height:5px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--amber2));
+    border-radius:99px;transition:width .4s ease;}
+
+  .main{max-width:960px;margin:0 auto;padding:24px 16px;display:grid;gap:20px;}
+
+  /* NAVIGATOR */
+  .nav-card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+  .nav-title{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px;}
+  .nav-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .nav-btn{width:36px;height:36px;border-radius:8px;border:2px solid #e2e8f0;background:#f8fafc;
+    font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--muted);font-family:inherit;}
+  .nav-btn.pgk{border-style:dashed;border-color:#94a3b8;}
+  .nav-btn.bs-type{border-radius:50%;border-color:#94a3b8;}
+  .nav-btn.answered{background:#0d1b3e;border-color:#0d1b3e;color:#fff;}
+  .nav-btn.active{background:#4338ca;border-color:#4338ca;color:#fff;transform:scale(1.1);}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);}
+  .legend-dot{width:14px;height:14px;border-radius:4px;border:2px solid #e2e8f0;}
+
+  /* SOAL CARD */
+  .soal-card{background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+  .soal-meta{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .soal-num{font-weight:800;font-size:18px;color:var(--navy);}
+  .tipe-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.3px;}
+  .tipe-pg{background:#dbeafe;color:#1d4ed8;}
+  .tipe-pgk{background:#fef3c7;color:#b45309;}
+  .tipe-bs{background:#d1fae5;color:#065f46;}
+  .teks-box{background:#f8fafc;border-left:4px solid #4338ca;border-radius:0 10px 10px 0;
+    padding:14px 16px;margin-bottom:16px;font-size:13px;line-height:1.75;color:#334155;max-height:280px;overflow-y:auto;}
+  .teks-label{font-size:10px;font-weight:700;color:#4338ca;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;}
+  .instruksi{background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;
+    margin-bottom:12px;font-size:13px;font-weight:600;color:#92400e;}
+  .pertanyaan{font-size:14.5px;font-weight:600;color:var(--navy);margin-bottom:16px;line-height:1.6;}
+  .options{display:flex;flex-direction:column;gap:8px;}
+  .option-btn{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border:2px solid var(--border);
+    border-radius:10px;background:#fafafa;cursor:pointer;text-align:left;font-size:13.5px;font-family:inherit;
+    font-weight:500;color:var(--text);transition:all .2s;line-height:1.5;}
+  .option-btn:hover{border-color:#4338ca;background:#f0f0ff;}
+  .option-btn.selected{border-color:#4338ca;background:#f0f0ff;}
+  .option-btn.disabled{cursor:not-allowed;opacity:.8;}
+  .opt-label{min-width:24px;height:24px;border-radius:6px;background:#e2e8f0;color:#475569;
+    font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .option-btn.selected .opt-label{background:#4338ca;color:#fff;}
+  .pgk-opt.selected .opt-label{background:#d97706;color:#fff;border-radius:50%;}
+
+  /* B/S Table */
+  .bs-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .bs-table th{background:#f1f5f9;padding:8px 10px;font-size:11px;font-weight:700;color:var(--muted);
+    text-align:left;border-bottom:2px solid var(--border);}
+  .bs-table td{padding:10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .bs-label{font-weight:800;color:var(--navy);text-align:center;width:24px;}
+  .bs-radio{display:flex;justify-content:center;}
+  .bs-radio input{display:none;}
+  .bs-radio label{width:32px;height:32px;border-radius:8px;border:2px solid var(--border);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;font-weight:800;transition:all .2s;}
+  .bs-radio.benar input:checked + label{background:#d1fae5;border-color:#059669;color:#059669;}
+  .bs-radio.salah input:checked + label{background:#fee2e2;border-color:#ef4444;color:#ef4444;}
+  .bs-radio.benar label:hover{background:#d1fae5;border-color:#059669;}
+  .bs-radio.salah label:hover{background:#fee2e2;border-color:#ef4444;}
+
+  /* PEMBAHASAN */
+  .pembahasan{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px;margin-top:16px;}
+  .pemb-header{font-size:13px;font-weight:800;color:#065f46;margin-bottom:10px;}
+  .step{font-size:13px;color:#334155;padding:4px 0;line-height:1.6;border-left:3px solid #059669;padding-left:10px;margin-bottom:6px;}
+  .jawaban-final{font-size:14px;font-weight:800;color:#065f46;background:#dcfce7;padding:8px 14px;border-radius:8px;margin-top:8px;}
+  .bs-pemb-row{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#334155;margin-bottom:6px;line-height:1.5;}
+  .bs-pemb-label{font-weight:800;color:var(--navy);min-width:16px;}
+  .bs-pemb-jawaban{font-weight:800;padding:2px 8px;border-radius:6px;font-size:11px;min-width:50px;text-align:center;flex-shrink:0;}
+  .bs-pemb-jawaban.benar{background:#d1fae5;color:#065f46;}
+  .bs-pemb-jawaban.salah{background:#fee2e2;color:#dc2626;}
+
+  /* ACTIONS */
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-top:4px;}
+  .btn{padding:11px 22px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;
+    font-family:inherit;transition:all .2s;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .btn-outline{background:#fff;border:2px solid var(--border);color:var(--navy);}
+  .btn-outline:hover:not(:disabled){border-color:#4338ca;color:#4338ca;}
+  .btn-primary{background:#4338ca;color:#fff;}
+  .btn-primary:hover:not(:disabled){background:#3730a3;}
+  .btn-accent{background:var(--amber);color:#fff;}
+  .btn-accent:hover:not(:disabled){background:var(--amber2);}
+
+  /* RESULT */
+  #result-screen{display:none;background:var(--card);border-radius:var(--radius);padding:28px;
+    box-shadow:0 4px 20px rgba(0,0,0,.08);text-align:center;}
+  .result-emoji{font-size:56px;margin-bottom:10px;}
+  .result-title{font-size:26px;font-weight:800;color:var(--navy);margin-bottom:6px;}
+  .result-sub{font-size:14px;color:var(--muted);margin-bottom:16px;}
+  .score-big{font-size:72px;font-weight:800;line-height:1;margin-bottom:4px;}
+  .score-label{font-size:13px;color:var(--muted);margin-bottom:14px;}
+  .predikat{display:inline-block;font-size:15px;font-weight:700;padding:6px 20px;border-radius:99px;margin-bottom:24px;}
+  .donut-section{margin:0 auto 24px;max-width:400px;}
+  .donut-section-title{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:16px;}
+  .donut-container{width:180px;height:180px;margin:0 auto 16px;}
+  .donut-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:8px;}
+  .donut-legend-item{display:flex;align-items:center;gap:6px;font-size:13px;}
+  .donut-legend-dot{width:10px;height:10px;border-radius:50%;}
+  .donut-total{font-size:12px;color:var(--muted);}
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+  .stat-box{border-radius:10px;padding:16px 8px;text-align:center;}
+  .stat-num{font-size:28px;font-weight:800;}
+  .stat-lbl{font-size:11px;margin-top:4px;font-weight:600;}
+  .correct-box{background:#d1fae5;}.correct-box .stat-num{color:#065f46;}.correct-box .stat-lbl{color:#059669;}
+  .wrong-box{background:#fee2e2;}.wrong-box .stat-num{color:#b91c1c;}.wrong-box .stat-lbl{color:#ef4444;}
+  .skip-box{background:#f1f5f9;}.skip-box .stat-num{color:#475569;}.skip-box .stat-lbl{color:#94a3b8;}
+
+  /* REVIEW */
+  #review-section{display:none;}
+  .review-item{background:var(--card);border-radius:12px;padding:18px;margin-bottom:14px;
+    border-left:4px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.05);}
+  .review-item.correct{border-left-color:var(--emerald);}
+  .review-item.wrong{border-left-color:var(--red);}
+
+  @media(max-width:600px){
+    .soal-card{padding:16px;}
+    .score-big{font-size:52px;}
+    .donut-container{width:150px;height:150px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- VIOLATION OVERLAY -->
+<div id="violation-overlay">
+  <div class="viol-icon">🚨</div>
+  <div class="viol-title">PELANGGARAN TERDETEKSI!</div>
+  <div class="viol-sub">Kamu keluar dari halaman CBT selama ujian berlangsung!</div>
+  <div class="viol-count" id="viol-count">0</div>
+  <div class="viol-label">total pelanggaran</div>
+  <div style="color:rgba(255,255,255,.85);font-size:14px;margin-bottom:24px;max-width:320px;line-height:1.6;">
+    ⚠️ Setiap pelanggaran dicatat. Jika kamu mengulanginya, hasilmu akan otomatis dikumpulkan!
+  </div>
+  <button class="viol-btn" onclick="dismissViolation()">✅ Kembali ke Soal</button>
+</div>
+
+<div class="header">
+  <div class="header-inner">
+    <span class="header-badge">USP</span>
+    <h1>Latihan Soal <span>Bahasa Indonesia – SMP GIKI 1</span></h1>
+    <span id="lock-badge">🔒 TERKUNCI</span>
+    <div id="timer">90:00</div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-inner">
+      <div class="progress-info">
+        <span id="progress-text">Soal 1 dari 40</span>
+        <span id="answered-count">0 dijawab</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:2.5%"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="nav-card">
+    <div class="nav-title">Navigator Soal</div>
+    <div class="nav-grid" id="nav-grid"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#0d1b3e;border-color:#0d1b3e"></div>Dijawab</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#4338ca;border-color:#4338ca"></div>Aktif</div>
+      <div class="legend-item"><div class="legend-dot" style="border-color:#94a3b8;border-style:dashed"></div>PG Kompleks</div>
+      <div class="legend-item"><div class="legend-dot" style="border-color:#94a3b8;border-radius:50%"></div>Benar/Salah</div>
+    </div>
+  </div>
+
+  <div id="soal-area">
+    <div class="soal-card" id="soal-card"></div>
+    <div class="actions" id="actions"></div>
+  </div>
+
+  <div id="result-screen"></div>
+  <div id="review-section"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// LOCK SYSTEM
+// ═══════════════════════════════════════════════════════
+let violationCount = 0;
+let examActive = true;
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playBeep(freq=880, dur=0.15, vol=0.3) {
+  try {
+    const ctx = getAudioCtx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = freq; g.gain.value = vol;
+    o.start(); o.stop(ctx.currentTime + dur);
+  } catch(e){}
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!examActive) return;
+  if (document.hidden) {
+    violationCount++;
+    document.getElementById('viol-count').textContent = violationCount;
+    document.getElementById('violation-overlay').classList.add('show');
+    playBeep(440, 0.5, 0.4);
+    if (violationCount >= 5) { submitAll(); }
+  }
+});
+function dismissViolation() {
+  document.getElementById('violation-overlay').classList.remove('show');
+}
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if (!examActive) return;
+  if (e.key === 'F12' || (e.ctrlKey && ['u','s','p','a'].includes(e.key.toLowerCase()))) {
+    e.preventDefault();
+  }
+});
+document.addEventListener('click', () => {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+});
+
+// ═══════════════════════════════════════════════════════
+// DATA TEKS BACAAN
+// ═══════════════════════════════════════════════════════
+const teksData = {
+
+  teks_deskrip: {
+    label: "Teks Bacaan untuk Soal No. 1",
+    isi: `<div class="teks-label">Teks Deskripsi – Objek Budaya</div>
+<b>Keindahan Batik Tulis Lasem</b><br>
+Kota Lasem di Rembang, Jawa Tengah, menyimpan warisan budaya yang tak ternilai: batik tulis dengan motif khas yang mencerminkan akulturasi budaya Jawa dan Tionghoa. Warna merah darah ayam yang mencolok menjadi ciri khas batik Lasem yang tidak ditemukan di daerah lain. Pengrajin batik Lasem mengerjakan setiap lembar kainnya dengan penuh kesabaran — proses membatik satu helai kain bisa memakan waktu hingga dua bulan.<br><br>
+Motif-motif batik Lasem terinspirasi dari perpaduan alam dan budaya. Bunga seroja, burung hong, dan naga menjadi motif favorit yang mengandung makna simbolis mendalam. Bunga seroja melambangkan kesucian, burung hong melambangkan keberuntungan, sedangkan naga melambangkan kekuatan. Ketiga motif ini kerap dipadukan dalam satu lembar kain dengan harmoni warna yang memukau.<br><br>
+Selain keindahan visualnya, batik Lasem juga dikenal karena menggunakan pewarna alami. Para pengrajin menggunakan akar pohon mengkudu untuk menghasilkan warna merah khas, sementara bahan indigo digunakan untuk warna biru. Penggunaan bahan alami ini membuat batik Lasem ramah lingkungan sekaligus meningkatkan nilai jualnya di pasar internasional.`
+  },
+
+  teks_fantasi: {
+    label: "Teks Bacaan untuk Soal No. 2",
+    isi: `<div class="teks-label">Teks Cerita Fantasi</div>
+<b>Penjaga Perpustakaan Ajaib</b><br>
+<i>(Bagian Orientasi)</i><br>
+Rafi tidak pernah menyangka bahwa pintu tua di sudut ruang baca sekolahnya bisa membawanya ke dunia lain. Malam itu, ketika semua siswa sudah pulang, ia menemukan sebuah kunci perak di laci meja perpustakaan. Kunci itu berkilap seolah baru dibuat, meski debu tebal menyelimuti laci di sekitarnya.<br><br>
+<i>(Bagian Komplikasi)</i><br>
+Ketika Rafi memasukkan kunci itu ke lubang kunci pintu tua itu, dunia di sekitarnya berputar. Ia mendapati dirinya berdiri di tengah hutan buku raksasa. Buku-buku melayang bebas di udara seperti burung-burung kertas yang hidup. Seekor rubah bersayap mendarat di bahunya.<br>
+"Kamu adalah Penjaga yang ditunggu-tunggu," bisik rubah itu. "Perpustakaan ini sedang sekarat. Kata-kata di semua buku mulai menghilang satu per satu."<br><br>
+<i>(Bagian Resolusi)</i><br>
+Rafi memutuskan untuk membantu. Ia berlari dari rak ke rak, membaca setiap buku yang mulai memudar, seolah napasnya sendiri yang menghidupkan kembali kata-kata itu. Ketika fajar tiba di dunia nyata, semua kata-kata kembali. Rafi tersadar di kursi perpustakaan, kunci perak sudah menghilang, tapi di tangannya ada selembar kertas bertuliskan: "Terima kasih, Penjaga."<br><br>
+<i>Catatan: "Buku-buku melayang bebas di udara <b>seperti burung-burung kertas yang hidup</b>" — penggunaan perbandingan dalam kalimat ini.</i>`
+  },
+
+  teks_berita: {
+    label: "Teks Bacaan untuk Soal No. 3 & 22",
+    isi: `<div class="teks-label">Infografis Teks Berita</div>
+<b>📰 BERITA TERKINI: Banjir Rob Ancam Pesisir Semarang</b><br><br>
+<b>📅 Tanggal:</b> 15 Januari 2026 &nbsp;|&nbsp; <b>📍 Lokasi:</b> Semarang, Jawa Tengah<br><br>
+<b>Apa yang terjadi?</b><br>
+Banjir rob setinggi 60–80 cm merendam kawasan Pelabuhan Tanjung Emas dan sekitar 12 kelurahan di Semarang Utara selama tiga hari berturut-turut.<br><br>
+<b>Siapa yang terdampak?</b><br>
+± 4.500 warga di 12 kelurahan terdampak. Sebanyak 380 warga mengungsi ke balai kelurahan setempat.<br><br>
+<b>Mengapa terjadi?</b><br>
+Kombinasi air laut pasang, curah hujan tinggi, dan penurunan permukaan tanah (land subsidence) hingga 7–10 cm per tahun di kawasan pesisir.<br><br>
+<b>Bagaimana penanganannya?</b><br>
+BPBD Semarang mengerahkan 5 perahu karet. Pemerintah Kota menyiapkan 2 posko pengungsian dengan kapasitas total 500 orang.<br><br>
+<b>Dampak lain:</b> Aktivitas Pelabuhan Tanjung Emas terganggu, 200 kapal nelayan tidak bisa beroperasi, kerugian ekonomi diperkirakan Rp 3,2 miliar.<br><br>
+<i>Sumber: Badan Penanggulangan Bencana Daerah Semarang, 2026</i>`
+  },
+
+  teks_surat: {
+    label: "Teks Bacaan untuk Soal No. 4, 16, & 17",
+    isi: `<div class="teks-label">Surat Pribadi</div>
+<div style="font-size:13px;line-height:1.8;">
+Surabaya, 10 Januari 2026<br><br>
+Kepada sahabatku,<br>
+Dina Rahayu<br>
+di Bandung<br><br>
+Halo Din, apa kabar? Semoga kamu dan keluarga selalu sehat ya. Sudah lama kita tidak bersurat, aku jadi kangen dengan kebiasaan kita dulu.<br><br>
+Din, aku ingin menceritakan sesuatu yang membuatku sangat senang. Dua minggu lalu, aku terpilih menjadi ketua panitia acara perpisahan sekolah! Awalnya aku ragu karena tanggung jawabnya besar, tapi teman-teman sangat mendukungku. Kami berencana mengadakan acara bertema "Kenangan yang Mekar" dengan pertunjukan seni dari setiap kelas.<br><br>
+Ngomong-ngomong, aku dengar kabar bahwa kamu berhasil masuk tim basket sekolah. Selamat ya, Din! Aku tahu betapa kerasnya kamu berlatih selama ini. Kapan pertandingan pertamamu? Aku ingin tahu perkembanganmu.<br><br>
+Oh iya, aku ingin mengundangmu ke acara perpisahan sekolahku pada tanggal 15 Juni 2026. Kalau kamu bisa datang, itu akan membuat acaraku semakin berkesan. Mohon konfirmasi kedatanganmu ya, Din.<br><br>
+Sekian dulu suratku. Aku tunggu balasanmu. Semangat terus untuk latihan basketmu!<br><br>
+Salam rindu,<br>
+Aulia Zahra
+</div>`
+  },
+
+  teks_lho: {
+    label: "Teks Bacaan untuk Soal No. 5 & 23",
+    isi: `<div class="teks-label">Teks Laporan Hasil Observasi</div>
+<b>Kehidupan Lebah Madu di Hutan Jati</b><br><br>
+<b>Pernyataan Umum:</b><br>
+Lebah madu (Apis mellifera) merupakan serangga sosial yang hidup berkoloni. Setiap koloni lebah terdiri dari satu ratu, ribuan lebah pekerja betina, dan beberapa lebah jantan (drone). Koloni ini membangun sarang dari lilin yang diproduksi oleh lebah pekerja.<br><br>
+<b>Deskripsi Bagian:</b><br>
+<i>a. Struktur Koloni</i><br>
+Ratu lebah bertugas bertelur hingga 2.000 butir per hari. Lebah pekerja melakukan berbagai tugas: mencari nektar, membuat madu, menjaga sarang, dan merawat larva. Lebah jantan hanya bertugas untuk mengawini ratu.<br><br>
+<i>b. Proses Pembuatan Madu</i><br>
+Lebah pekerja mengumpulkan nektar dari bunga menggunakan probosisnya. Nektar kemudian dicampur dengan enzim dari kelenjar liur lebah, lalu disimpan dalam sel sarang. Dengan cara mengipas sayap, lebah menguapkan kadar air dalam nektar hingga kadarnya turun di bawah 20%. Proses inilah yang mengubah nektar menjadi madu.<br><br>
+<b>Simpulan:</b><br>
+Lebah madu memainkan peran krusial dalam ekosistem sebagai penyerbuk utama. Tanpa lebah, sekitar 70% tanaman berbunga di dunia tidak dapat berkembang biak. Populasi lebah yang terus menurun akibat pestisida dan hilangnya habitat merupakan ancaman serius bagi ketahanan pangan global.<br><br>
+<i>Catatan: Teks di atas memiliki struktur Pernyataan Umum → Deskripsi Bagian → Simpulan.</i>`
+  },
+
+  teks_iklan: {
+    label: "Teks Bacaan untuk Soal No. 6, 24, & 18",
+    isi: `<div class="teks-label">Teks Iklan & Poster</div>
+<b>IKLAN A – Produk Komersial:</b><br>
+<div style="background:#fff3cd;border:2px solid #ffc107;border-radius:10px;padding:12px;margin:8px 0;text-align:center;">
+🌟 <b>SUSU KALSIUM PLUS</b> 🌟<br>
+<i>"Tulang kuat, masa depan cerah!"</i><br>
+✅ Mengandung 1000mg kalsium murni<br>
+✅ Diperkaya Vitamin D3 & Magnesium<br>
+✅ Rasa cokelat lezat, anak-anak suka!<br>
+<b>Harga: Rp 45.000/kaleng | Beli 2 Gratis 1!</b><br>
+Tersedia di seluruh apotek dan minimarket.
+</div>
+<b>IKLAN B – Layanan Publik (Poster):</b><br>
+<div style="background:#e8f5e9;border:2px solid #4caf50;border-radius:10px;padding:12px;margin:8px 0;text-align:center;">
+🌿 <b>POSTER LINGKUNGAN</b> 🌿<br>
+<b>"BUMI BUKAN TEMPAT SAMPAH"</b><br>
+Setiap hari, 1 orang Indonesia rata-rata menghasilkan 0,7 kg sampah.<br>
+✦ Kurangi penggunaan plastik sekali pakai<br>
+✦ Daur ulang minimal 3 jenis sampah<br>
+✦ Tanam pohon, selamatkan masa depan<br><br>
+<i>Kampanye Lingkungan Hidup – Dinas LH Kota Surabaya</i>
+</div>
+<b>Perbedaan:</b> Iklan A bertujuan mempromosikan produk komersial (susu) untuk mendapatkan keuntungan. Iklan B adalah poster layanan publik yang bertujuan mengubah perilaku masyarakat demi kebaikan umum, tanpa kepentingan komersial.`
+  },
+
+  teks_fiksi_nonfiksi: {
+    label: "Teks Bacaan untuk Soal No. 7 (Puisi), No. 8 & 19 (Buku), No. 25",
+    isi: `<div class="teks-label">Teks Puisi</div>
+<div style="text-align:center;font-style:italic;line-height:2.2;font-size:13.5px">
+<b>Nelayan Tua</b><br><br>
+Tangan kapalan itu mengayuh dayung<br>
+membelah tubuh laut yang dingin<br>
+setiap pagi, tanpa satu pun hari libur<br>
+laut menjadi ladangnya yang tak berbatas<br><br>
+Ia tidak pernah mengeluh pada ombak<br>
+tidak pernah memaki badai yang datang<br>
+hanya perahu tua dan jarring robek<br>
+yang menemaninya mencari rezeki<br><br>
+Anaknya di kota sudah lupa rasa asin<br>
+tapi nelayan tua itu masih mengayuh<br>
+bukan untuk kekayaan yang tak pernah datang<br>
+melainkan untuk satu kata: harapan<br><br>
+<small>(Karya: Anonim, Antologi Puisi Nusantara, 2024)</small>
+</div>
+<hr style="margin:12px 0;border-color:#e2e8f0">
+<div class="teks-label">Kutipan Buku Nonfiksi</div>
+<b>Mengenal Kecerdasan Emosional (EQ)</b> – Daniel Goleman (alih bahasa)<br><br>
+Kecerdasan emosional (EQ) adalah kemampuan untuk mengenali, memahami, mengelola, dan menggunakan emosi secara efektif dalam hubungan dengan diri sendiri dan orang lain. Berbeda dengan IQ yang cenderung statis, EQ dapat dikembangkan sepanjang hayat.<br><br>
+Goleman mengidentifikasi lima komponen utama EQ: (1) kesadaran diri (self-awareness), (2) pengelolaan diri (self-regulation), (3) motivasi internal, (4) empati, dan (5) keterampilan sosial. Penelitian menunjukkan bahwa individu dengan EQ tinggi cenderung lebih sukses dalam kehidupan profesional dan personal, bahkan melampaui mereka yang hanya mengandalkan kecerdasan intelektual.<br><br>
+<b>Keunggulan buku ini:</b> Goleman berhasil menyederhanakan konsep psikologi yang kompleks dengan bahasa yang mudah dipahami, didukung oleh riset ilmiah yang kuat dan contoh-contoh kasus nyata yang relevan.`
+  },
+
+  teks_deskrip2: {
+    label: "Teks Bacaan untuk Soal No. 9 & 36",
+    isi: `<div class="teks-label">Teks Deskripsi – Keluarga</div>
+<b>Keluarga Pak Darman</b><br><br>
+Keluarga Pak Darman tinggal di sebuah rumah sederhana di pinggir kota. Meski tidak mewah, rumah itu selalu bersih dan nyaman. Di depan rumah terdapat taman kecil yang ditata rapi oleh Bu Darman setiap pagi.<br><br>
+Pak Darman adalah seorang guru matematika yang disegani di sekolahnya. Ia dikenal sabar dan tidak pernah marah kepada murid-muridnya, meski terkadang ada murid yang nakal. Bu Darman adalah ibu rumah tangga yang pandai memasak. Setiap sore, aroma masakan dari dapurnya selalu mengundang tetangga untuk mampir.<br><br>
+Mereka memiliki dua anak: Dinda yang duduk di kelas IX SMP dan Dani yang masih SD. Dinda adalah anak yang rajin belajar dan sering menjadi juara kelas. Sementara Dani lebih suka bermain bola di lapangan dekat rumah bersama teman-temannya.<br><br>
+Yang membuat keluarga Pak Darman istimewa adalah kebiasaan mereka makan malam bersama. Setiap malam, tidak peduli seberapa sibuk hari itu, mereka selalu berkumpul di meja makan. Di sinilah mereka bercerita, tertawa, dan saling mendukung satu sama lain.`
+  },
+
+  teks_prosedur: {
+    label: "Teks Bacaan untuk Soal No. 10, 11, 29, & 37",
+    isi: `<div class="teks-label">Teks Prosedur – Cara Membuat Jamu Temulawak</div>
+<b>Manfaat dan Cara Membuat Jamu Temulawak untuk Meningkatkan Daya Tahan Tubuh</b><br><br>
+<b>Tujuan:</b> Membuat jamu temulawak segar yang kaya antioksidan untuk meningkatkan imunitas tubuh secara alami.<br><br>
+<b>Bahan-bahan:</b><br>
+• 3 ruas temulawak segar (± 100 gram)<br>
+• 2 ruas jahe<br>
+• 1 batang kayu manis<br>
+• 3 sendok makan madu murni<br>
+• 500 ml air<br>
+• Perasan jeruk nipis (opsional)<br><br>
+<b>Langkah-langkah:</b><br>
+1. Cuci bersih temulawak dan jahe, kemudian kupas kulitnya.<br>
+2. Parut atau memarkan temulawak dan jahe hingga halus.<br>
+3. Didihkan 500 ml air dalam panci, masukkan temulawak, jahe, dan kayu manis.<br>
+4. Kecilkan api dan biarkan mendidih perlahan selama 15 menit hingga sari-sarinya keluar.<br>
+5. [...............] (kalimat rumpang)<br>
+6. Tambahkan madu setelah jamu agak dingin (jangan saat masih panas agar kandungan madu tidak rusak).<br>
+7. Tambahkan perasan jeruk nipis jika diinginkan. Jamu siap diminum.<br><br>
+<i>Catatan: Temulawak mengandung kurkumin yang terbukti secara ilmiah memiliki sifat antiinflamasi dan antioksidan.</i>`
+  },
+
+  teks_rekon: {
+    label: "Teks Bacaan untuk Soal No. 12, 30, 31–35",
+    isi: `<div class="teks-label">Teks Rekon – Pengalaman Pribadi</div>
+<b>Ketika Media Sosial Mengubah Caraku Belajar</b><br><br>
+<b>(Orientasi)</b><br>
+Dua tahun yang lalu, aku hampir tidak bisa lepas dari ponselku. Setiap bangun tidur, hal pertama yang kulakukan adalah mengecek notifikasi media sosial. Instagram, TikTok, YouTube — semuanya menyedot waktuku tanpa aku sadari.<br><br>
+<b>(Urutan Peristiwa)</b><br>
+Awalnya, nilaiku di sekolah mulai menurun. Aku sering mengantuk di kelas karena begadang scroll media sosial hingga larut malam. Suatu hari, wali kelasku, Bu Indah, memanggilku setelah pelajaran. Beliau tidak memarahiku, tapi justru menunjukkan sebuah video dokumenter tentang bagaimana algoritma media sosial dirancang untuk membuat penggunanya ketagihan.<br><br>
+Aku terkejut. Ternyata fitur "autoplay" dan notifikasi yang terus-menerus adalah desain yang sengaja dibuat untuk memaksimalkan waktu yang kita habiskan di platform itu. Sejak itu, aku mulai mengatur penggunaan media sosiaku: membatasi screen time menjadi 1 jam per hari, mematikan semua notifikasi, dan menggunakan aplikasi hanya setelah menyelesaikan tugas sekolah.<br><br>
+<b>(Reorientasi)</b><br>
+Setelah tiga bulan, perubahannya luar biasa. Nilaiku kembali meningkat. Aku punya lebih banyak waktu untuk membaca buku dan berlatih musik. Yang paling mengejutkan, aku merasa lebih bahagia dan tidak lagi cemas ketika melihat kehidupan orang lain di media sosial.<br><br>
+<i>Nilai positif: Kesadaran akan dampak media sosial; belajar mengatur diri. Nilai negatif (risiko): Kecanduan, gangguan tidur, penurunan prestasi belajar.</i>`
+  },
+
+  teks_eksplanasi: {
+    label: "Teks Bacaan untuk Soal No. 38",
+    isi: `<div class="teks-label">Puisi Laut – untuk Soal Uraian No. 38</div>
+<div style="text-align:center;font-style:italic;line-height:2.2;font-size:13.5px">
+<b>Laut Tak Pernah Tidur</b><br><br>
+Ombak memukul karang berkali-kali<br>
+seperti rindu yang tak bisa berhenti<br>
+laut menyimpan ribuan rahasia<br>
+dalam pelukannya yang dingin dan abadi<br><br>
+Ikan berlayar tanpa kompas<br>
+namun tak pernah tersesat<br>
+manusia berdiri di tepian<br>
+menatap cakrawala yang tak bertepi<br><br>
+Di balik gelombang yang menggulung<br>
+tersembunyi nyanyian paus yang sunyi<br>
+laut adalah cermin semesta<br>
+yang memantulkan langit dan mimpi<br>
+</div>
+<hr style="margin:12px 0;border-color:#e2e8f0">
+<div class="teks-label">Soal Uraian – Analisis Majas Puisi</div>
+Perhatikan puisi "Laut Tak Pernah Tidur" di atas. Identifikasi minimal 2 majas yang digunakan dalam puisi tersebut dan jelaskan makna masing-masing!`
+  },
+
+  teks_poster_laut: {
+    label: "Teks Bacaan untuk Soal No. 20",
+    isi: `<div class="teks-label">Poster Wisata Laut – Temukan Kesalahan Informasi!</div>
+<div style="background:#e3f2fd;border:2px solid #2196f3;border-radius:10px;padding:14px;text-align:center;">
+🌊 <b>PAKET WISATA BAHARI LOMBOK</b> 🌊<br><br>
+✦ Snorkeling di Gili Trawangan — air jernih, terumbu karang terbaik di Asia<br>
+✦ Menyaksikan penyu laut bertelur di Pantai Kuta (setiap malam, sepanjang tahun)<br>
+✦ Berperahu ke Pulau Sumbawa yang terkenal dengan Gunung Rinjani-nya<br>
+✦ Menikmati matahari terbenam di Pantai Senggigi<br>
+✦ Harga paket mulai Rp 500.000/orang sudah termasuk makan siang dan akomodasi bintang 5<br><br>
+<i>Hubungi: +62-812-XXXX | wisatalobok.id</i>
+</div>
+<br><b>Petunjuk:</b> Identifikasi pernyataan yang mengandung informasi SALAH atau MENYESATKAN dari poster di atas!`
+  },
+
+  teks_pidato: {
+    label: "Teks Bacaan untuk Soal No. 26, 27, & 28",
+    isi: `<div class="teks-label">Teks Pidato Persuasif – Kerangka Rumpang</div>
+<b>Tema: Pentingnya Membaca Buku di Era Digital</b><br><br>
+<b>I. Pembukaan:</b><br>
+"Assalamualaikum Wr. Wb. Hadirin yang terhormat, pernahkah Anda membayangkan dunia tanpa buku? [A. ...]"<br><br>
+<b>II. Isi – Argumen 1:</b><br>
+"Membaca buku terbukti meningkatkan kemampuan berpikir kritis dan kosakata seseorang. Sebuah penelitian dari Universitas Stanford menunjukkan bahwa membaca literatur fiksi selama 30 menit setiap hari selama sebulan dapat meningkatkan koneksi saraf di otak sebesar 15%."<br><br>
+<b>III. Isi – Argumen 2:</b><br>
+"Di era media sosial, perhatian kita terpecah ke banyak hal sekaligus. Membaca buku melatih kita untuk fokus dan [B. ............] dalam satu topik secara mendalam — kemampuan yang semakin langka namun semakin dibutuhkan."<br><br>
+<b>IV. Ajakan:</b><br>
+"Oleh karena itu, marilah kita jadikan membaca buku sebagai kebiasaan harian. Mulailah dengan 15 menit sebelum tidur. Karena setiap halaman yang kita baca adalah [C. ............] untuk masa depan kita."<br><br>
+<b>V. Penutup:</b><br>
+"Sekian pidato saya. Semoga bermanfaat. Wassalamualaikum Wr. Wb."<br><br>
+<i>Keterangan: Bagian [A], [B], dan [C] adalah bagian yang dirumpangkan dalam soal.</i>`
+  },
+
+  teks_teks_laporan: {
+    label: "Teks Bacaan untuk Soal No. 13, 14, & 39–40",
+    isi: `<div class="teks-label">Teks Diskusi / Laporan – Pro Kontra Penggunaan Gawai di Sekolah</div>
+<b>Bolehkah Siswa Membawa Gawai ke Sekolah?</b><br><br>
+<b>Latar Belakang Isu:</b><br>
+Penggunaan gawai (smartphone) di kalangan pelajar terus meningkat. Di satu sisi, gawai memberikan akses mudah ke sumber belajar. Di sisi lain, gawai dianggap mengganggu konsentrasi belajar. Perdebatan ini mendorong berbagai sekolah mengambil kebijakan yang berbeda-beda.<br><br>
+<b>Argumen PRO (Mendukung):</b><br>
+1. Gawai memungkinkan siswa mengakses ensiklopedia digital, video pembelajaran, dan e-book secara instan.<br>
+2. Komunikasi antara siswa dan orang tua menjadi lebih mudah, terutama untuk keperluan keamanan.<br>
+3. Keterampilan digital yang dikembangkan sejak dini mempersiapkan siswa menghadapi dunia kerja abad ke-21.<br>
+4. Aplikasi seperti kamus, kalkulator ilmiah, dan translator membantu proses belajar secara langsung.<br><br>
+<b>Argumen KONTRA (Menolak):</b><br>
+1. Gawai terbukti menjadi sumber distraksi utama — penelitian menunjukkan siswa rata-rata mengecek ponsel setiap 3 menit sekali selama pelajaran berlangsung.<br>
+2. Ketergantungan pada gawai mengurangi kemampuan berpikir mandiri dan menghafal.<br>
+3. Kesenjangan sosial di antara siswa semakin terlihat karena tidak semua siswa memiliki gawai berteknologi tinggi.<br>
+4. Cyberbullying dan paparan konten tidak pantas meningkat ketika gawai dibawa ke lingkungan sekolah.<br><br>
+<i>Sumber: Jurnal Pendidikan Indonesia, Vol. 8, 2025</i>`
+  },
+
+  teks_kalimat_pengandaian: {
+    label: "Teks Bacaan untuk Soal No. 15",
+    isi: `<div class="teks-label">Teks Rekon – Kutipan untuk Kalimat Pengandaian</div>
+Keluarga Pak Ahmad sudah bertani padi selama tiga generasi. Namun musim kemarau panjang tahun ini benar-benar menghancurkan harapan mereka. Sawah yang biasanya menghijau kini kerontang dan retak-retak. Pak Ahmad sering duduk di beranda sambil menatap langit yang cerah tanpa tanda-tanda hujan.<br><br>
+"Pak, bagaimana kalau hujan tidak juga datang bulan ini?" tanya anaknya, Farid.<br><br>
+Pak Ahmad menghela nafas panjang. Ia memikirkan semua kemungkinan. Ia memandang sumur yang airnya tinggal sedikit.<br><br>
+"Seandainya kita punya pompa air yang bagus, kita bisa mengairi sawah dari sungai kecil itu," kata Pak Ahmad akhirnya. "Tapi dengan kondisi sekarang..."<br><br>
+Farid mengangguk pelan. Ia tahu ayahnya sedang berusaha menemukan jalan keluar terbaik meski situasinya sangat sulit.`
+  },
+
+  teks_kohesi: {
+    label: "Teks Bacaan untuk Soal No. 36",
+    isi: `<div class="teks-label">Soal Uraian – Menyusun Kalimat Kohesif</div>
+Susunlah empat kalimat acak berikut menjadi paragraf yang padu dan kohesif menggunakan konjungsi antarkalimat yang tepat!<br><br>
+<b>Kalimat acak:</b><br>
+[1] Ia menghabiskan waktu berjam-jam membaca buku dan berlatih soal setiap harinya.<br>
+[2] Usahanya akhirnya membuahkan hasil yang membanggakan.<br>
+[3] Namun keberhasilan itu tidak datang begitu saja tanpa perjuangan.<br>
+[4] Rania berhasil meraih nilai sempurna dalam ujian akhir sekolah.<br><br>
+<b>Konjungsi yang bisa digunakan:</b> oleh karena itu, namun, akan tetapi, dengan demikian, meskipun demikian, sehingga, bahkan, selain itu, dengan kata lain`
+  },
+
+};
+
+// ═══════════════════════════════════════════════════════
+// DATA SOAL – 40 Soal sesuai Kisi-Kisi USP BIN SMP GIKI 1
+// ═══════════════════════════════════════════════════════
+const soalData = [
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 1 – PG L2 | Teks Deskripsi → Menyimpulkan isi
+  // ──────────────────────────────────────────────────────
+  {no:1,tipe:"pg",teksKey:"teks_deskrip",
+   tanya:"Berdasarkan teks deskripsi tentang Batik Lasem, simpulan yang paling tepat adalah ….",
+   opsi:["Batik Lasem adalah batik paling mahal di Indonesia karena menggunakan bahan mewah.",
+         "Batik Lasem merupakan warisan budaya bernilai tinggi yang mencerminkan akulturasi budaya Jawa dan Tionghoa, dibuat dengan proses panjang menggunakan bahan alami.",
+         "Batik Lasem hanya bisa dibuat oleh pengrajin keturunan Tionghoa yang tinggal di Rembang.",
+         "Batik Lasem lebih diminati pasar internasional dibandingkan batik dari daerah lain di Indonesia."],
+   jawaban:"B",
+   pembahasan:["Teks menyebutkan: akulturasi Jawa-Tionghoa, warna khas dari bahan alami, motif simbolis, proses hingga 2 bulan.","Simpulan B merangkum keseluruhan isi teks dengan tepat.","Opsi A, C, D tidak seluruhnya didukung fakta dalam teks."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 2 – PG L1 | Teks Fantasi → Struktur teks
+  // ──────────────────────────────────────────────────────
+  {no:2,tipe:"pg",teksKey:"teks_fantasi",
+   tanya:"Kutipan teks cerita fantasi tersebut menampilkan bagian <i>orientasi</i> yang ditandai dengan ….",
+   opsi:["Peristiwa Rafi yang menemukan kunci perak dan memasukkannya ke pintu tua, sehingga terbawa ke dunia lain.",
+         "Rafi berlari dari rak ke rak membaca buku-buku yang mulai memudar.",
+         "Rafi mendapati dirinya di hutan buku raksasa dan bertemu rubah bersayap yang menyampaikan masalah.",
+         "Munculnya kertas bertuliskan 'Terima kasih, Penjaga' di tangan Rafi setelah fajar."],
+   jawaban:"A",
+   pembahasan:["Orientasi = bagian awal yang memperkenalkan tokoh, latar, dan situasi awal cerita.","Paragraf orientasi: Rafi menemukan kunci perak di perpustakaan dan masuk ke dunia lain.","Opsi B & C = Komplikasi (munculnya masalah). Opsi D = Resolusi (penyelesaian)."],
+   jawabanFinal:"✅ Jawaban: A"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 3 – PG L3 | Teks Berita → Mengevaluasi isi
+  // ──────────────────────────────────────────────────────
+  {no:3,tipe:"pg",teksKey:"teks_berita",
+   tanya:"Berdasarkan infografis berita banjir rob Semarang, evaluasi yang paling tepat terhadap penyebab banjir rob tersebut adalah ….",
+   opsi:["Banjir rob di Semarang semata-mata disebabkan oleh curah hujan tinggi yang tidak dapat dihindari.",
+         "Penyebab banjir rob adalah masalah yang bersifat tunggal dan mudah diatasi dengan perbaikan drainase saja.",
+         "Banjir rob di Semarang merupakan persoalan kompleks yang melibatkan faktor alam dan ulah manusia — land subsidence akibat pengambilan air tanah berlebihan memperbesar risiko bencana ini.",
+         "Penanganan BPBD sudah sangat memadai sehingga banjir rob tidak perlu menjadi kekhawatiran jangka panjang."],
+   jawaban:"C",
+   pembahasan:["Infografis menyebutkan tiga penyebab: air pasang, curah hujan tinggi, DAN land subsidence 7–10 cm/tahun.","Land subsidence adalah dampak dari pengambilan air tanah berlebihan (faktor manusia).","Evaluasi terbaik menggabungkan semua faktor ini — persoalan kompleks, bukan tunggal."],
+   jawabanFinal:"✅ Jawaban: C"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 4 – PG L3 | Surat Pribadi → Menanggapi isi
+  // ──────────────────────────────────────────────────────
+  {no:4,tipe:"pg",teksKey:"teks_surat",
+   tanya:"Tanggapan yang paling tepat terhadap isi surat Aulia kepada Dina adalah ….",
+   opsi:["Aulia seharusnya tidak menulis surat karena di era digital cukup menggunakan pesan singkat.",
+         "Surat Aulia berhasil menyampaikan kabar gembira, memberikan apresiasi kepada Dina, dan menyertakan undangan secara sopan — surat ini sudah memenuhi fungsi surat pribadi dengan baik.",
+         "Aulia tidak perlu mengundang Dina karena Dina tinggal di kota yang berbeda sehingga sulit hadir.",
+         "Surat Aulia terlalu panjang dan tidak efektif karena membahas terlalu banyak topik."],
+   jawaban:"B",
+   pembahasan:["Surat Aulia memuat: kabar diri, apresiasi kepada Dina atas prestasi basket, dan undangan perpisahan.","Ini adalah fungsi lengkap surat pribadi: berbagi kabar, mengapresiasi, dan meminta/mengundang.","Tanggapan B mengevaluasi surat secara komprehensif dan berdasarkan isi teks."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 5 – PG L3 | Teks LHO → Menanggapi kebahasaan
+  // ──────────────────────────────────────────────────────
+  {no:5,tipe:"pg",teksKey:"teks_lho",
+   tanya:"Dalam teks laporan hasil observasi tentang lebah madu, tanggapan yang tepat terhadap penggunaan kebahasaan teks tersebut adalah ….",
+   opsi:["Teks menggunakan bahasa bermajas dan penuh kiasan sehingga cocok untuk teks fiksi.",
+         "Teks menggunakan kata kerja aktif dan kata benda teknis/ilmiah (probosis, nektar, enzim) serta kalimat definisi — sesuai dengan ciri kebahasaan teks laporan observasi.",
+         "Teks terlalu menggunakan kalimat tanya sehingga tidak informatif.",
+         "Teks menggunakan sudut pandang orang pertama yang membuat informasi kurang objektif."],
+   jawaban:"B",
+   pembahasan:["Ciri kebahasaan teks LHO: kata benda/frasa teknis, kalimat definisi ('adalah'), kata kerja aktif, bersifat faktual/objektif.","Contoh dalam teks: 'probosisnya', 'nektar', 'enzim', 'Lebah madu merupakan...'.","Opsi A keliru — teks LHO bukan fiksi. Opsi C & D tidak sesuai dengan isi teks."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 6 – PG L3 | Teks Iklan/Poster → Menginterpretasi
+  // ──────────────────────────────────────────────────────
+  {no:6,tipe:"pg",teksKey:"teks_iklan",
+   tanya:"Berdasarkan infografis dua iklan tersebut, interpretasi yang paling tepat tentang jenis Iklan B adalah ….",
+   opsi:["Iklan B adalah iklan komersial yang bertujuan menjual produk ramah lingkungan.",
+         "Iklan B adalah iklan layanan masyarakat (poster) yang bertujuan mengubah perilaku masyarakat terhadap lingkungan tanpa motif komersial.",
+         "Iklan B adalah iklan berbayar yang disponsori oleh perusahaan daur ulang.",
+         "Iklan B adalah iklan niaga yang menggunakan strategi emosional untuk menjual produk lingkungan."],
+   jawaban:"B",
+   pembahasan:["Poster Iklan B dikeluarkan oleh Dinas Lingkungan Hidup (instansi pemerintah), bukan perusahaan.","Tujuannya mengubah perilaku (kurangi plastik, daur ulang, tanam pohon) — tidak ada produk yang dijual.","Ini adalah ciri iklan layanan masyarakat: non-komersial, untuk kebaikan publik."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 7 – PG L1 | Puisi → Unsur fisik (diksi/majas)
+  // ──────────────────────────────────────────────────────
+  {no:7,tipe:"pg",teksKey:"teks_fiksi_nonfiksi",
+   tanya:"Unsur fisik puisi 'Nelayan Tua' yang terdapat dalam larik <i>'laut menjadi ladangnya yang tak berbatas'</i> adalah ….",
+   opsi:["Rima — karena larik itu berakhiran bunyi yang sama dengan larik sebelumnya.",
+         "Tipografi — karena penulisan larik tersebut dicetak miring.",
+         "Majas metafora — karena laut diumpamakan sebagai ladang tanpa menggunakan kata 'seperti' atau 'bagai'.",
+         "Imaji pendengaran — karena larik itu menggambarkan bunyi ombak laut."],
+   jawaban:"C",
+   pembahasan:["Larik 'laut menjadi ladangnya' → laut dibandingkan/disamakan dengan ladang secara langsung.","Perbandingan langsung tanpa kata penghubung (seperti/bagai) = majas METAFORA.","Bukan rima (tidak ada pola bunyi akhir), bukan tipografi (tidak ada manipulasi bentuk tulisan), bukan imaji pendengaran."],
+   jawabanFinal:"✅ Jawaban: C"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 8 – PG L2 | Puisi → Menyimpulkan isi
+  // ──────────────────────────────────────────────────────
+  {no:8,tipe:"pg",teksKey:"teks_fiksi_nonfiksi",
+   tanya:"Berdasarkan kata-kata kunci dan ungkapan simbolis dalam puisi 'Nelayan Tua', simpulan isi puisi yang paling tepat adalah ….",
+   opsi:["Puisi ini mengkritik anak-anak muda kota yang tidak peduli dengan kehidupan nelayan.",
+         "Puisi ini menceritakan perjuangan seorang nelayan tua yang tetap bekerja keras demi harapan, meskipun hidupnya penuh kesulitan dan anaknya sudah melupakannya.",
+         "Puisi ini menyampaikan pesan bahwa profesi nelayan harus dilestarikan oleh generasi muda.",
+         "Puisi ini mengisahkan konflik antara nelayan tua dan anaknya yang tinggal di kota."],
+   jawaban:"B",
+   pembahasan:["Kata kunci: 'tangan kapalan', 'tidak pernah mengeluh', 'perahu tua dan jaring robek', 'harapan'.","Ungkapan simbolis: 'laut menjadi ladangnya', 'anaknya lupa rasa asin' (melupakan asal usul).","Simpulan B merangkum tema utama: keteguhan, ketulusan, dan harapan di tengah kesulitan."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 9 – PG L1 | Teks Deskripsi Keluarga → Gagasan utama
+  // ──────────────────────────────────────────────────────
+  {no:9,tipe:"pg",teksKey:"teks_deskrip2",
+   tanya:"Gagasan utama paragraf terakhir teks deskripsi tentang keluarga Pak Darman adalah ….",
+   opsi:["Pak Darman adalah guru matematika yang sabar dan disegani.",
+         "Dinda selalu menjadi juara kelas dan Dani suka bermain bola.",
+         "Keistimewaan keluarga Pak Darman terletak pada kebiasaan makan malam bersama sebagai ajang berkumpul dan saling mendukung.",
+         "Rumah keluarga Pak Darman sederhana namun selalu bersih dan nyaman."],
+   jawaban:"C",
+   pembahasan:["Paragraf terakhir dimulai dengan 'Yang membuat keluarga Pak Darman istimewa adalah kebiasaan makan malam bersama.'","Kalimat ini adalah kalimat utama yang memuat gagasan pokok paragraf tersebut.","Seluruh kalimat penjelas di paragraf itu mendukung gagasan tentang kebiasaan makan malam bersama."],
+   jawabanFinal:"✅ Jawaban: C"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 10 – PG L2 | Teks Prosedur → Melengkapi rumpang
+  // ──────────────────────────────────────────────────────
+  {no:10,tipe:"pg",teksKey:"teks_prosedur",
+   tanya:"Kalimat yang paling tepat untuk melengkapi bagian rumpang (langkah ke-5) dalam teks prosedur membuat jamu temulawak adalah ….",
+   opsi:["Tambahkan gula pasir secukupnya agar rasa jamu tidak terlalu pahit.",
+         "Angkat panci dari kompor dan saring jamu menggunakan saringan halus ke dalam gelas atau wadah bersih.",
+         "Simpan jamu di dalam lemari es selama 24 jam sebelum diminum.",
+         "Aduk jamu terus-menerus menggunakan sendok kayu hingga mengental."],
+   jawaban:"B",
+   pembahasan:["Setelah mendidih 15 menit (langkah 4), langkah logis berikutnya adalah mengangkat dari kompor dan menyaring.","Langkah 6 (menambah madu setelah agak dingin) mengisyaratkan bahwa sebelumnya jamu sudah harus disaring.","Opsi A tidak tepat (gula bukan bahan dalam resep). Opsi C & D tidak sesuai urutan prosedur."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 11 – PG L2 | Teks Prosedur → Tujuan teks
+  // ──────────────────────────────────────────────────────
+  {no:11,tipe:"pg",teksKey:"teks_prosedur",
+   tanya:"Berdasarkan teks prosedur tersebut, tujuan pembuatan jamu temulawak adalah ….",
+   opsi:["Memproduksi jamu temulawak dalam skala besar untuk dijual di pasar.",
+         "Membuat jamu temulawak segar yang kaya antioksidan untuk meningkatkan daya tahan tubuh secara alami.",
+         "Menggantikan obat-obatan kimia dengan ramuan tradisional yang lebih murah.",
+         "Melestarikan tradisi pembuatan jamu temulawak yang hampir punah."],
+   jawaban:"B",
+   pembahasan:["Bagian 'Tujuan' dalam teks secara eksplisit menyebutkan: 'Membuat jamu temulawak segar yang kaya antioksidan untuk meningkatkan imunitas tubuh secara alami.'","Jawaban B merefleksikan tujuan tersebut dengan tepat."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 12 – PG L3 | Teks Rekon → Mengevaluasi dampak medsos
+  // ──────────────────────────────────────────────────────
+  {no:12,tipe:"pg",teksKey:"teks_rekon",
+   tanya:"Berdasarkan teks rekon tersebut, evaluasi tentang dampak negatif penggunaan media sosial yang berlebihan terhadap pelajar adalah ….",
+   opsi:["Media sosial tidak memiliki dampak negatif selama digunakan untuk mengikuti akun pendidikan.",
+         "Dampak negatif media sosial hanya dirasakan oleh pelajar yang tidak memiliki disiplin diri.",
+         "Penggunaan media sosial yang berlebihan terbukti menyebabkan penurunan prestasi, gangguan tidur, dan kecemasan sosial — yang semuanya berdampak langsung pada kualitas belajar.",
+         "Media sosial sepenuhnya buruk bagi pelajar sehingga harus dilarang penggunaannya di rumah."],
+   jawaban:"C",
+   pembahasan:["Teks menyebutkan dampak yang dialami narator: nilai menurun, mengantuk di kelas, scroll sampai larut.","Setelah perubahan, ia merasa lebih bahagia dan tidak cemas melihat kehidupan orang lain.","Evaluasi C menggabungkan semua dampak negatif yang tersurat dan tersirat dalam teks."],
+   jawabanFinal:"✅ Jawaban: C"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 13 – PG L3 | Teks Diskusi → Argumen pro
+  // ──────────────────────────────────────────────────────
+  {no:13,tipe:"pg",teksKey:"teks_teks_laporan",
+   tanya:"Berdasarkan teks diskusi tentang gawai di sekolah, argumen PRO yang paling kuat dan relevan untuk mendukung kebijakan membolehkan siswa membawa gawai adalah ….",
+   opsi:["Semua siswa punya gawai, jadi tidak ada alasan untuk melarangnya.",
+         "Gawai memungkinkan siswa mengakses sumber belajar digital secara instan dan mengembangkan keterampilan abad ke-21 yang dibutuhkan dunia kerja.",
+         "Larangan gawai di sekolah tidak bisa diterapkan karena siswa selalu bisa menyembunyikannya.",
+         "Orang tua ingin bisa menghubungi anak kapan saja, sehingga gawai harus diizinkan."],
+   jawaban:"B",
+   pembahasan:["Argumen PRO terkuat dalam teks: akses sumber belajar (poin 1) + keterampilan digital abad 21 (poin 3).","Opsi B mencakup kedua argumen terkuat ini sekaligus.","Opsi A & C bukan argumen substantif. Opsi D hanya menyentuh aspek komunikasi, bukan pembelajaran."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 14 – PG L3 | Teks Diskusi → Argumen kontra
+  // ──────────────────────────────────────────────────────
+  {no:14,tipe:"pg",teksKey:"teks_teks_laporan",
+   tanya:"Argumen KONTRA yang paling tepat dan didukung data dalam teks untuk menolak kebijakan penggunaan gawai di sekolah adalah ….",
+   opsi:["Gawai mahal dan tidak semua siswa mampu membelinya.",
+         "Gawai membuat siswa lebih suka bermain game daripada belajar.",
+         "Gawai terbukti menjadi distraksi utama — penelitian menunjukkan siswa rata-rata mengecek ponsel setiap 3 menit sekali selama pelajaran, yang secara langsung mengganggu konsentrasi belajar.",
+         "Guru menjadi kesulitan mengajar karena perhatian siswa terbagi."],
+   jawaban:"C",
+   pembahasan:["Argumen kontra yang paling kuat harus didukung DATA.","Teks menyebutkan: 'siswa rata-rata mengecek ponsel setiap 3 menit sekali selama pelajaran' — ini adalah data penelitian.","Opsi C adalah satu-satunya argumen yang didukung data kuantitatif dari teks."],
+   jawabanFinal:"✅ Jawaban: C"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 15 – PG L2 | Teks Rekon → Kalimat pengandaian
+  // ──────────────────────────────────────────────────────
+  {no:15,tipe:"pg",teksKey:"teks_kalimat_pengandaian",
+   tanya:"Kalimat pengandaian yang tepat sesuai dengan konteks teks di atas adalah ….",
+   opsi:["Jika sawah tidak kering, Pak Ahmad pasti sudah panen bulan ini.",
+         "Pak Ahmad tidak mau menggunakan pompa air karena terlalu mahal.",
+         "Seandainya kita punya pompa air yang bagus, kita bisa mengairi sawah dari sungai kecil itu.",
+         "Andaikan hujan turun, petani tidak perlu memompa air dari sungai."],
+   jawaban:"C",
+   pembahasan:["Kalimat pengandaian ditandai dengan kata: seandainya, andaikan, kalau, jika (untuk sesuatu yang belum/tidak terjadi).","Kalimat C ('Seandainya kita punya pompa...') adalah kutipan langsung dari teks — paling tepat konteksnya.","Opsi A juga mengandaikan, tapi Opsi C lebih sesuai dengan dialog dalam teks."],
+   jawabanFinal:"✅ Jawaban: C"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 16 – PGK L1 | Surat Pribadi → Maksud surat
+  // ──────────────────────────────────────────────────────
+  {no:16,tipe:"pgk",teksKey:"teks_surat",
+   instruksi:"Pilih SEMUA jawaban yang BENAR!",
+   tanya:"Berdasarkan surat Aulia kepada Dina, maksud yang terkandung dalam surat tersebut adalah …. (pilih semua yang benar!)",
+   opsi:["A. Menyampaikan kabar gembira tentang terpilihnya Aulia sebagai ketua panitia perpisahan",
+         "B. Mengucapkan selamat kepada Dina atas keberhasilannya masuk tim basket sekolah",
+         "C. Meminta Dina untuk pindah ke Surabaya agar bisa membantu persiapan acara",
+         "D. Mengundang Dina untuk hadir pada acara perpisahan sekolah Aulia pada 15 Juni 2026"],
+   jawaban:["A","B","D"],
+   pembahasan:["A BENAR — 'aku terpilih menjadi ketua panitia acara perpisahan' ✓","B BENAR — 'aku dengar kamu berhasil masuk tim basket. Selamat ya, Din!' ✓","C SALAH — tidak ada permintaan Dina untuk pindah ke Surabaya dalam surat ✗","D BENAR — 'aku ingin mengundangmu ke acara perpisahan... tanggal 15 Juni 2026' ✓"],
+   jawabanFinal:"✅ Jawaban: A, B, D"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 17 – PGK L2 | Surat Pribadi → Kebahasaan surat
+  // ──────────────────────────────────────────────────────
+  {no:17,tipe:"pgk",teksKey:"teks_surat",
+   instruksi:"Pilih SEMUA jawaban yang BENAR!",
+   tanya:"Pernyataan yang BENAR tentang penggunaan kebahasaan dalam surat pribadi Aulia kepada Dina adalah ….",
+   opsi:["A. Surat menggunakan bahasa formal resmi seperti yang digunakan dalam surat dinas",
+         "B. Surat menggunakan bahasa yang santai dan akrab sesuai hubungan pertemanan yang dekat",
+         "C. Surat menggunakan sapaan 'Din' yang merupakan panggilan akrab nama Dina",
+         "D. Surat diakhiri dengan salam penutup yang mencerminkan keakraban antara pengirim dan penerima"],
+   jawaban:["B","C","D"],
+   pembahasan:["A SALAH — surat pribadi tidak menggunakan bahasa formal resmi, melainkan bahasa informal ✗","B BENAR — 'Halo Din', 'kangen', 'Ngomong-ngomong' = bahasa santai/akrab ✓","C BENAR — 'Din' adalah sapaan akrab dari nama 'Dina' ✓","D BENAR — 'Salam rindu, Aulia Zahra' = salam penutup personal yang mencerminkan keakraban ✓"],
+   jawabanFinal:"✅ Jawaban: B, C, D"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 18 – PGK L3 | Teks Iklan → Persamaan dua iklan
+  // ──────────────────────────────────────────────────────
+  {no:18,tipe:"pgk",teksKey:"teks_iklan",
+   instruksi:"Pilih SEMUA jawaban yang BENAR!",
+   tanya:"Bukti kesamaan isi yang terdapat pada Iklan A (Susu Kalsium Plus) dan Iklan B (Poster Lingkungan) adalah ….",
+   opsi:["A. Keduanya menggunakan kalimat ajakan/imperatif untuk memengaruhi pembaca",
+         "B. Keduanya bertujuan meningkatkan kesehatan masyarakat",
+         "C. Keduanya menggunakan simbol/ikon visual (emoji) untuk memperkuat pesan",
+         "D. Keduanya ditujukan kepada masyarakat umum sebagai target audiens"],
+   jawaban:["A","C","D"],
+   pembahasan:["A BENAR — Iklan A: 'Beli 2 Gratis 1!'; Iklan B: 'Kurangi penggunaan plastik...' — keduanya menggunakan kalimat imperatif ✓","B SALAH — Iklan A tentang kesehatan tulang, tapi Iklan B tentang lingkungan, bukan kesehatan ✗","C BENAR — Iklan A: 🌟; Iklan B: 🌿✦ — keduanya menggunakan simbol visual ✓","D BENAR — Keduanya tidak menargetkan kelompok khusus, melainkan masyarakat umum ✓"],
+   jawabanFinal:"✅ Jawaban: A, C, D"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 19 – PGK L1 | Buku Nonfiksi → Keunggulan teks
+  // ──────────────────────────────────────────────────────
+  {no:19,tipe:"pgk",teksKey:"teks_fiksi_nonfiksi",
+   instruksi:"Pilih SEMUA jawaban yang BENAR!",
+   tanya:"Berdasarkan kutipan buku nonfiksi tentang Kecerdasan Emosional, keunggulan buku tersebut yang disebutkan dalam teks adalah ….",
+   opsi:["A. Ditulis oleh penulis yang merupakan psikolog terkenal dari Amerika",
+         "B. Menyederhanakan konsep psikologi yang kompleks dengan bahasa yang mudah dipahami",
+         "C. Didukung oleh riset ilmiah yang kuat",
+         "D. Menyajikan contoh-contoh kasus nyata yang relevan"],
+   jawaban:["B","C","D"],
+   pembahasan:["A SALAH — teks tidak menyebutkan latar belakang penulis sebagai psikolog terkenal ✗","B BENAR — 'berhasil menyederhanakan konsep psikologi yang kompleks dengan bahasa yang mudah dipahami' ✓","C BENAR — 'didukung oleh riset ilmiah yang kuat' ✓","D BENAR — 'contoh-contoh kasus nyata yang relevan' ✓"],
+   jawabanFinal:"✅ Jawaban: B, C, D"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 20 – PGK L2 | Poster Wisata Laut → Menemukan kesalahan
+  // ──────────────────────────────────────────────────────
+  {no:20,tipe:"pgk",teksKey:"teks_poster_laut",
+   instruksi:"Pilih SEMUA pernyataan yang mengandung informasi SALAH atau MENYESATKAN dari poster!",
+   tanya:"Manakah pernyataan dalam poster wisata Lombok yang mengandung informasi salah atau menyesatkan?",
+   opsi:["A. 'Menyaksikan penyu laut bertelur di Pantai Kuta setiap malam, sepanjang tahun' — penyu bertelur tidak setiap malam sepanjang tahun, melainkan hanya pada musim tertentu",
+         "B. 'Berperahu ke Pulau Sumbawa yang terkenal dengan Gunung Rinjani-nya' — Gunung Rinjani berada di Pulau Lombok, bukan Pulau Sumbawa",
+         "C. 'Harga paket mulai Rp 500.000/orang sudah termasuk akomodasi bintang 5' — tidak mungkin akomodasi bintang 5 termasuk dalam paket seharga Rp 500.000",
+         "D. 'Snorkeling di Gili Trawangan — air jernih, terumbu karang terbaik di Asia' — Gili Trawangan memang terkenal dengan snorkeling"],
+   jawaban:["A","B","C"],
+   pembahasan:["A BENAR (kesalahan) — penyu bertelur bersifat musiman, tidak setiap malam sepanjang tahun ✓","B BENAR (kesalahan) — Gunung Rinjani ada di Lombok, bukan Sumbawa. Sumbawa punya Gunung Tambora ✓","C BENAR (kesalahan) — harga Rp 500.000 tidak realistis untuk akomodasi bintang 5 ✓","D SALAH (informasi benar) — Gili Trawangan memang dikenal dengan snorkeling berkualitas ✗"],
+   jawabanFinal:"✅ Jawaban: A, B, C"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 21 – B/S L2 | Teks Fantasi → Majas
+  // ──────────────────────────────────────────────────────
+  {no:21,tipe:"bs",teksKey:"teks_fantasi",
+   instruksi:"Tentukan BENAR atau SALAH setiap pernyataan berikut!",
+   tanya:"Pernyataan tentang majas dalam teks cerita fantasi 'Penjaga Perpustakaan Ajaib':",
+   pernyataan:[
+     {label:"A",teks:"Kalimat 'Buku-buku melayang bebas di udara seperti burung-burung kertas yang hidup' menggunakan majas simile (perumpamaan).",jawaban:"Benar",pemb:"Majas simile menggunakan kata pembanding 'seperti'. 'buku-buku ... SEPERTI burung-burung kertas' → simile ✓"},
+     {label:"B",teks:"Kalimat 'seolah napasnya sendiri yang menghidupkan kembali kata-kata itu' menggunakan majas hiperbola.",jawaban:"Salah",pemb:"Kalimat ini menggunakan majas simile (seolah = kata perbandingan), bukan hiperbola. Hiperbola = melebih-lebihkan kenyataan ✗"},
+     {label:"C",teks:"Majas personifikasi tidak ditemukan dalam teks cerita fantasi tersebut.",jawaban:"Salah",pemb:"'Seekor rubah bersayap mendarat di bahunya' dan rubah yang berbisik = benda/hewan diberi sifat manusia (berbisik) → ini personifikasi ✗"}
+   ]},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 22 – B/S L2 | Teks Berita → Pernyataan tepat
+  // ──────────────────────────────────────────────────────
+  {no:22,tipe:"bs",teksKey:"teks_berita",
+   instruksi:"Tentukan BENAR atau SALAH setiap pernyataan berikut!",
+   tanya:"Pernyataan tentang isi infografis berita banjir rob Semarang:",
+   pernyataan:[
+     {label:"A",teks:"Banjir rob merendam 12 kelurahan di Semarang Utara selama tiga hari berturut-turut.",jawaban:"Benar",pemb:"Infografis: 'merendam kawasan Pelabuhan Tanjung Emas dan sekitar 12 kelurahan di Semarang Utara selama tiga hari berturut-turut' ✓"},
+     {label:"B",teks:"Sebanyak 380 warga terpaksa mengungsi ke posko yang disediakan pemerintah kota.",jawaban:"Benar",pemb:"Infografis: 'Sebanyak 380 warga mengungsi ke balai kelurahan setempat' ✓"},
+     {label:"C",teks:"Kerugian ekonomi akibat banjir rob mencapai Rp 32 miliar.",jawaban:"Salah",pemb:"Infografis menyebutkan kerugian Rp 3,2 miliar, bukan Rp 32 miliar ✗"}
+   ]},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 23 – B/S L2 | Teks LHO → Menyimpulkan struktur
+  // ──────────────────────────────────────────────────────
+  {no:23,tipe:"bs",teksKey:"teks_lho",
+   instruksi:"Tentukan BENAR atau SALAH setiap pernyataan berikut!",
+   tanya:"Pernyataan tentang struktur teks laporan hasil observasi tentang lebah madu:",
+   pernyataan:[
+     {label:"A",teks:"Paragraf pertama teks ('Lebah madu (Apis mellifera) merupakan...') merupakan bagian pernyataan umum karena berisi pengenalan objek yang diamati secara menyeluruh.",jawaban:"Benar",pemb:"Pernyataan umum = pembuka yang menjelaskan objek secara keseluruhan. Paragraf pertama memperkenalkan lebah, jenis, dan struktur koloni → pernyataan umum ✓"},
+     {label:"B",teks:"Bagian 'Proses Pembuatan Madu' dalam teks merupakan bagian simpulan.",jawaban:"Salah",pemb:"Bagian 'Proses Pembuatan Madu' adalah bagian Deskripsi Bagian, bukan simpulan. Simpulan ada di paragraf terakhir ✗"},
+     {label:"C",teks:"Teks laporan observasi tentang lebah ini sudah lengkap karena memiliki tiga struktur: Pernyataan Umum, Deskripsi Bagian, dan Simpulan.",jawaban:"Benar",pemb:"Struktur LHO = Pernyataan Umum + Deskripsi Bagian + Simpulan. Ketiganya ada dalam teks ini ✓"}
+   ]},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 24 – B/S L2 | Teks Iklan → Kebahasaan
+  // ──────────────────────────────────────────────────────
+  {no:24,tipe:"bs",teksKey:"teks_iklan",
+   instruksi:"Tentukan BENAR atau SALAH setiap pernyataan berikut!",
+   tanya:"Pernyataan tentang kebahasaan Iklan A dan Iklan B:",
+   pernyataan:[
+     {label:"A",teks:"Kalimat 'Tulang kuat, masa depan cerah!' dalam Iklan A adalah contoh penggunaan slogan — kalimat singkat, menarik, dan mudah diingat.",jawaban:"Benar",pemb:"Slogan = kalimat pendek yang catchy dan mudah diingat. 'Tulang kuat, masa depan cerah!' memenuhi ciri tersebut ✓"},
+     {label:"B",teks:"Iklan B menggunakan kalimat persuasif untuk mengajak masyarakat berperilaku ramah lingkungan.",jawaban:"Benar",pemb:"'Kurangi penggunaan plastik sekali pakai', 'Tanam pohon, selamatkan masa depan' = kalimat persuasif/ajakan ✓"},
+     {label:"C",teks:"Bahasa yang digunakan Iklan A dan Iklan B sama persis karena keduanya adalah iklan.",jawaban:"Salah",pemb:"Iklan A menggunakan bahasa promosi komersial (harga, penawaran). Iklan B menggunakan bahasa kampanye sosial (ajakan berbasis nilai). Keduanya berbeda ✗"}
+   ]},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 25 – B/S L1 | Buku Nonfiksi → Pernyataan sesuai
+  // ──────────────────────────────────────────────────────
+  {no:25,tipe:"bs",teksKey:"teks_fiksi_nonfiksi",
+   instruksi:"Tentukan BENAR atau SALAH setiap pernyataan berikut!",
+   tanya:"Pernyataan yang sesuai dengan isi kutipan buku nonfiksi tentang Kecerdasan Emosional:",
+   pernyataan:[
+     {label:"A",teks:"Menurut buku, kecerdasan emosional (EQ) berbeda dengan IQ karena EQ dapat dikembangkan sepanjang hayat sedangkan IQ cenderung statis.",jawaban:"Benar",pemb:"Teks: 'Berbeda dengan IQ yang cenderung statis, EQ dapat dikembangkan sepanjang hayat' ✓"},
+     {label:"B",teks:"Goleman mengidentifikasi enam komponen utama EQ, termasuk kreativitas dan kemandirian.",jawaban:"Salah",pemb:"Teks menyebutkan LIMA komponen: kesadaran diri, pengelolaan diri, motivasi internal, empati, keterampilan sosial. Tidak ada 'kreativitas' atau 'kemandirian' ✗"},
+     {label:"C",teks:"Orang dengan EQ tinggi cenderung lebih sukses daripada orang yang hanya mengandalkan kecerdasan intelektual.",jawaban:"Benar",pemb:"Teks: 'individu dengan EQ tinggi cenderung lebih sukses... bahkan melampaui mereka yang hanya mengandalkan kecerdasan intelektual' ✓"}
+   ]},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 26 – B/S L1 | Pidato Persuasif → Bagian teks
+  // ──────────────────────────────────────────────────────
+  {no:26,tipe:"bs",teksKey:"teks_pidato",
+   instruksi:"Tentukan BENAR atau SALAH setiap pernyataan berikut!",
+   tanya:"Pernyataan tentang bagian-bagian teks pidato persuasif 'Pentingnya Membaca Buku di Era Digital':",
+   pernyataan:[
+     {label:"A",teks:"Bagian 'Assalamualaikum Wr. Wb. Hadirin yang terhormat...' merupakan bagian pembukaan (pendahuluan) pidato.",jawaban:"Benar",pemb:"Pembukaan pidato diawali dengan salam, sapaan, dan pengantar topik. Bagian I dalam teks memenuhi ciri tersebut ✓"},
+     {label:"B",teks:"Bagian IV yang berisi 'Oleh karena itu, marilah kita jadikan membaca buku sebagai kebiasaan harian' merupakan bagian isi/argumen.",jawaban:"Salah",pemb:"Bagian IV adalah bagian AJAKAN/PENUTUP, bukan argumen. Kata 'Oleh karena itu, marilah...' menandai ajakan (call to action) ✗"},
+     {label:"C",teks:"Teks pidato ini memiliki struktur yang lengkap: pembukaan, isi (argumen), ajakan, dan penutup.",jawaban:"Benar",pemb:"Struktur pidato persuasif: Pembukaan (I) → Argumen 1 (II) → Argumen 2 (III) → Ajakan (IV) → Penutup (V) → lengkap ✓"}
+   ]},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 27 – B/S L2 | Pidato → Melengkapi kata bentukan
+  // ──────────────────────────────────────────────────────
+  {no:27,tipe:"bs",teksKey:"teks_pidato",
+   instruksi:"Tentukan BENAR atau SALAH setiap pernyataan berikut!",
+   tanya:"Pernyataan tentang kata bentukan yang tepat untuk melengkapi bagian rumpang pidato:",
+   pernyataan:[
+     {label:"A",teks:"Kata bentukan yang paling tepat untuk mengisi bagian rumpang [B] ('melatih kita untuk fokus dan [...] dalam satu topik') adalah 'pendalaman'.",jawaban:"Salah",pemb:"'Pendalaman' adalah nomina (kata benda). Yang dibutuhkan adalah verba/adjektiva. Kata yang tepat: 'mendalami' (verba aktif) ✗"},
+     {label:"B",teks:"Kata bentukan yang tepat untuk [B] adalah 'mendalami', karena kata kerja aktif sesuai dengan pola kalimat 'melatih kita untuk fokus dan ...'.",jawaban:"Benar",pemb:"Pola: 'melatih kita untuk fokus dan [verba]' → 'mendalami' (verba aktif dari 'dalam') paling sesuai ✓"},
+     {label:"C",teks:"Kata bentukan yang tepat untuk bagian [C] ('setiap halaman yang kita baca adalah [...] untuk masa depan') adalah 'investasi'.",jawaban:"Benar",pemb:"Konteks: membaca = investasi masa depan. 'Investasi' adalah nomina yang tepat untuk melengkapi kalimat metaforik tersebut ✓"}
+   ]},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 28 – B/S L1 | Pidato → Kebahasaan
+  // ──────────────────────────────────────────────────────
+  {no:28,tipe:"bs",teksKey:"teks_pidato",
+   instruksi:"Tentukan BENAR atau SALAH setiap pernyataan berikut!",
+   tanya:"Pernyataan tentang kebahasaan teks pidato persuasif tersebut:",
+   pernyataan:[
+     {label:"A",teks:"Penggunaan kata 'marilah' dalam kalimat 'marilah kita jadikan membaca buku sebagai kebiasaan harian' merupakan contoh kalimat imperatif ajakan.",jawaban:"Benar",pemb:"Kalimat imperatif ajakan menggunakan kata 'mari/marilah'. Ini berbeda dari perintah (gunakan) atau larangan (jangan). ✓"},
+     {label:"B",teks:"Teks pidato ini tidak menggunakan konjungsi kausalitas sama sekali.",jawaban:"Salah",pemb:"'Oleh karena itu' di bagian IV adalah konjungsi kausalitas (sebab-akibat) yang menghubungkan argumen dengan ajakan ✗"},
+     {label:"C",teks:"Data statistik dalam teks ('meningkatkan koneksi saraf di otak sebesar 15%') berfungsi sebagai bukti pendukung argumen agar lebih meyakinkan.",jawaban:"Benar",pemb:"Dalam pidato persuasif, data/fakta digunakan sebagai evidence (bukti) untuk memperkuat argumen dan meyakinkan audiens ✓"}
+   ]},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 29 – B/S L2 | Teks Prosedur → Bahan utama
+  // ──────────────────────────────────────────────────────
+  {no:29,tipe:"bs",teksKey:"teks_prosedur",
+   instruksi:"Tentukan BENAR atau SALAH setiap pernyataan berikut!",
+   tanya:"Pernyataan tentang bahan dan proses dalam teks prosedur membuat jamu temulawak:",
+   pernyataan:[
+     {label:"A",teks:"Bahan utama yang memberi nama pada jamu ini adalah temulawak, bukan jahe.",jawaban:"Benar",pemb:"Nama produk adalah 'jamu temulawak' — temulawak adalah bahan utama dan pemberi nama. Jahe hanyalah bahan pendukung ✓"},
+     {label:"B",teks:"Madu harus ditambahkan saat jamu masih mendidih agar larut sempurna.",jawaban:"Salah",pemb:"Langkah 6 menegaskan: 'Tambahkan madu setelah jamu agak dingin (jangan saat masih panas agar kandungan madu tidak rusak)' ✗"},
+     {label:"C",teks:"Toples kaca ditutup dengan kain bersih — bukan tutup kedap udara — dalam cara membuat kombucha, bukan jamu temulawak.",jawaban:"Benar",pemb:"Penutup dengan kain (bukan tutup kedap) adalah langkah dalam cara membuat KOMBUCHA, bukan jamu temulawak. Teks prosedur jamu tidak menyebutkan hal ini ✓"}
+   ]},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 30 – B/S L2 | Teks Rekon → Menyimpulkan isi
+  // ──────────────────────────────────────────────────────
+  {no:30,tipe:"bs",teksKey:"teks_rekon",
+   instruksi:"Tentukan BENAR atau SALAH setiap pernyataan berikut!",
+   tanya:"Pernyataan yang dapat disimpulkan dari teks rekon 'Ketika Media Sosial Mengubah Caraku Belajar':",
+   pernyataan:[
+     {label:"A",teks:"Narator mengalami penurunan nilai sekolah sebelum mengubah kebiasaan penggunaan media sosialnya.",jawaban:"Benar",pemb:"Teks: 'nilaiku di sekolah mulai menurun. Aku sering mengantuk di kelas karena begadang scroll media sosial' ✓"},
+     {label:"B",teks:"Bu Indah memarahi narator karena nilai-nilainya menurun akibat kecanduan media sosial.",jawaban:"Salah",pemb:"Teks: 'Beliau tidak memarahiku, tapi justru menunjukkan sebuah video dokumenter' — Bu Indah TIDAK memarahinya ✗"},
+     {label:"C",teks:"Setelah tiga bulan mengubah kebiasaan, narator merasakan peningkatan nilai dan kebahagiaan.",jawaban:"Benar",pemb:"Teks: 'Setelah tiga bulan... Nilaiku kembali meningkat... aku merasa lebih bahagia' ✓"}
+   ]},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 31–35 – MENJODOHKAN | Teks Rekon → Struktur & Kebahasaan
+  // ──────────────────────────────────────────────────────
+  {no:31,tipe:"pg",teksKey:"teks_rekon",
+   tanya:"[MENJODOHKAN 31] Bagian teks rekon yang berisi latar belakang waktu, tempat, dan pengenalan tokoh disebut ….",
+   opsi:["Orientasi","Urutan Peristiwa","Reorientasi","Komplikasi"],
+   jawaban:"A",
+   pembahasan:["Struktur teks rekon: Orientasi (latar belakang/pengenalan) → Urutan Peristiwa → Reorientasi (refleksi/kesimpulan).","Orientasi = bagian pembuka yang memperkenalkan siapa, kapan, dan di mana."],
+   jawabanFinal:"✅ Jawaban: A – Orientasi"},
+
+  {no:32,tipe:"pg",teksKey:"teks_rekon",
+   tanya:"[MENJODOHKAN 32] Paragraf terakhir teks rekon ('Setelah tiga bulan, perubahannya luar biasa...') merupakan bagian ….",
+   opsi:["Orientasi","Urutan Peristiwa","Reorientasi","Koda"],
+   jawaban:"C",
+   pembahasan:["Reorientasi = bagian penutup teks rekon yang berisi refleksi, penilaian, atau simpulan dari pengalaman.","Paragraf terakhir berisi: 'nilai kembali meningkat', 'lebih bahagia' — ini adalah refleksi/simpulan pengalaman."],
+   jawabanFinal:"✅ Jawaban: C – Reorientasi"},
+
+  {no:33,tipe:"pg",teksKey:"teks_rekon",
+   tanya:"[MENJODOHKAN 33] Kalimat 'Awalnya, nilaiku di sekolah mulai menurun' menggunakan konjungsi temporal ….",
+   opsi:["'Awalnya' — menunjukkan urutan waktu di awal kejadian","'mulai' — menunjukkan perubahan keadaan","'di sekolah' — menunjukkan tempat kejadian","'nilaiku' — menunjukkan subjek yang mengalami perubahan"],
+   jawaban:"A",
+   pembahasan:["Konjungsi temporal = kata yang menunjukkan urutan/hubungan waktu.","'Awalnya' = konjungsi temporal yang menandai permulaan urutan peristiwa."],
+   jawabanFinal:"✅ Jawaban: A – 'Awalnya' menunjukkan urutan waktu di awal"},
+
+  {no:34,tipe:"pg",teksKey:"teks_rekon",
+   tanya:"[MENJODOHKAN 34] Ciri kebahasaan teks rekon yang membedakannya dari teks prosedur adalah ….",
+   opsi:["Menggunakan kalimat perintah dan langkah-langkah berurutan","Menggunakan kata kerja tindakan dalam bentuk lampau dan sudut pandang orang pertama","Menggunakan kalimat definisi dan fakta ilmiah","Menggunakan kalimat persuasif untuk meyakinkan pembaca"],
+   jawaban:"B",
+   pembahasan:["Teks rekon = pengalaman pribadi/peristiwa yang sudah terjadi → kata kerja lampau ('menghabiskan', 'terpilih', 'meningkat').","Sudut pandang orang pertama: 'aku', 'saya' khas teks rekon personal.","Teks prosedur = kalimat perintah. Teks LHO = kalimat definisi/fakta. Pidato = persuasif."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  {no:35,tipe:"pg",teksKey:"teks_rekon",
+   tanya:"[MENJODOHKAN 35] Bukti bahwa teks rekon 'Ketika Media Sosial Mengubah Caraku Belajar' merupakan teks rekon PERSONAL (bukan rekon faktual) adalah ….",
+   opsi:["Teks menggunakan data dan fakta yang dapat diverifikasi secara ilmiah","Teks menceritakan pengalaman pribadi penulis menggunakan sudut pandang orang pertama ('aku')","Teks menggunakan format laporan dengan judul dan subjudul","Teks berisi argumen pro dan kontra tentang media sosial"],
+   jawaban:"B",
+   pembahasan:["Rekon personal = menceritakan pengalaman pribadi penulis.","Bukti: 'aku hampir tidak bisa lepas dari ponselku', 'nilaiku menurun', 'Aku terkejut' — semua menggunakan 'aku' (orang pertama).","Rekon faktual = laporan peristiwa sejarah/faktual, tidak menggunakan 'aku' personal."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 36 – Uraian Singkat | Kalimat Kohesi
+  // ──────────────────────────────────────────────────────
+  {no:36,tipe:"pg",teksKey:"teks_kohesi",
+   tanya:"Urutan kalimat yang kohesif dan padu dari kalimat [1], [2], [3], [4] adalah ….",
+   opsi:["[4] – [3] – [1] – [2] : Rania berhasil... Namun keberhasilan itu... Ia menghabiskan waktu... Usahanya akhirnya...",
+         "[1] – [3] – [4] – [2] : Ia menghabiskan... Namun keberhasilan... Rania berhasil... Usahanya...",
+         "[3] – [1] – [2] – [4] : Namun keberhasilan... Ia menghabiskan... Usahanya... Rania berhasil...",
+         "[2] – [4] – [1] – [3] : Usahanya membuahkan... Rania berhasil... Ia menghabiskan... Namun..."],
+   jawaban:"A",
+   pembahasan:["[4] = kalimat utama (topik): Rania berhasil meraih nilai sempurna.","[3] = kontras: Namun keberhasilan itu tidak datang begitu saja.","[1] = penjelas/bukti: Ia menghabiskan waktu berjam-jam belajar.","[2] = simpulan/akibat: Usahanya akhirnya membuahkan hasil.","Urutan logis: hasil → kontras → proses → konfirmasi hasil."],
+   jawabanFinal:"✅ Jawaban: A – [4]-[3]-[1]-[2]"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 37 – Uraian Singkat | Teks Prosedur → Urutan kalimat
+  // ──────────────────────────────────────────────────────
+  {no:37,tipe:"pg",teksKey:"teks_prosedur",
+   tanya:"Perhatikan data cara membuat jamu temulawak. Tanggapan yang TEPAT tentang urutan langkah ke-5 yang rumpang adalah ….",
+   opsi:["Langkah ke-5 seharusnya berisi instruksi menambahkan gula karena gula belum ditambahkan sebelumnya.",
+         "Langkah ke-5 seharusnya berisi instruksi menyaring jamu dan memindahkannya ke wadah, karena langkah 6 sudah berbicara tentang kondisi jamu yang 'agak dingin' — jadi sebelumnya harus sudah disaring.",
+         "Langkah ke-5 seharusnya berisi instruksi menyimpan jamu dalam kulkas.",
+         "Langkah ke-5 tidak diperlukan karena langkah 4 dan 6 sudah cukup menjelaskan proses."],
+   jawaban:"B",
+   pembahasan:["Analisis konteks: Langkah 4 = mendidihkan. Langkah 6 = menambahkan madu setelah agak dingin.","Antara 'mendidihkan' dan 'menambahkan madu setelah dingin', logisnya ada langkah menyaring.","Ini dikonfirmasi oleh kata 'setelah jamu agak dingin' di langkah 6 — jamu harus sudah dipindah ke wadah untuk bisa dingin secara merata."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 38 – Uraian Singkat | Puisi Laut → Kebahasaan/Majas
+  // ──────────────────────────────────────────────────────
+  {no:38,tipe:"pg",teksKey:"teks_eksplanasi",
+   tanya:"Dalam puisi 'Laut Tak Pernah Tidur', majas yang terdapat dalam larik 'Ombak memukul karang berkali-kali / seperti rindu yang tak bisa berhenti' adalah ….",
+   opsi:["Majas personifikasi — ombak digambarkan seperti manusia yang memukul.",
+         "Majas simile — ombak yang memukul karang dibandingkan dengan rindu yang tak bisa berhenti menggunakan kata 'seperti'.",
+         "Majas hiperbola — memukul 'berkali-kali' adalah ungkapan berlebihan.",
+         "Majas metafora — ombak langsung disamakan dengan rindu tanpa kata pembanding."],
+   jawaban:"B",
+   pembahasan:["Kata pembanding 'SEPERTI' menghubungkan ombak memukul karang (hal nyata) dengan rindu yang tak bisa berhenti (hal abstrak).","Perbandingan dengan kata 'seperti/bagai/laksana' = majas SIMILE.","Opsi A keliru — personifikasi bukan karena kata 'seperti'. Opsi D keliru — metafora tidak menggunakan 'seperti'."],
+   jawabanFinal:"✅ Jawaban: B – Majas Simile"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 39 – Uraian Panjang | Teks Diskusi → Argumen pro
+  // ──────────────────────────────────────────────────────
+  {no:39,tipe:"pg",teksKey:"teks_teks_laporan",
+   tanya:"Pertanyaan Uraian (Soal 39): Berdasarkan teks diskusi, manakah argumen PRO penggunaan gawai di sekolah yang paling kuat? Jawaban mana yang menunjukkan tanggapan terbaik?",
+   opsi:["Argumen terkuat PRO adalah: gawai membantu komunikasi orang tua–anak, karena aspek keamanan anak adalah hal yang paling penting.",
+         "Argumen terkuat PRO adalah: akses sumber belajar digital + pengembangan keterampilan abad ke-21, karena keduanya langsung berkaitan dengan tujuan pendidikan dan relevan dengan kebutuhan nyata siswa di masa depan.",
+         "Argumen terkuat PRO adalah: semua siswa sudah punya gawai, jadi pasti mendukung.",
+         "Tidak ada argumen PRO yang kuat karena penggunaan gawai di sekolah selalu berbahaya."],
+   jawaban:"B",
+   pembahasan:["Argumen dinilai dari: relevansi dengan tujuan pendidikan, dukungan data/fakta, dan dampak jangka panjang.","Akses sumber belajar (langsung mendukung pembelajaran) + keterampilan abad ke-21 (mempersiapkan masa depan) = dua argumen substantif dan relevan.","Opsi A (komunikasi orang tua) adalah argumen sekunder. Opsi C bukan argumen substantif."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // ──────────────────────────────────────────────────────
+  // SOAL 40 – Uraian Panjang | Teks Diskusi → Argumen kontra
+  // ──────────────────────────────────────────────────────
+  {no:40,tipe:"pg",teksKey:"teks_teks_laporan",
+   tanya:"Pertanyaan Uraian (Soal 40): Berdasarkan teks diskusi, manakah argumen KONTRA penggunaan gawai di sekolah yang paling lemah dan perlu dikritisi?",
+   opsi:["Argumen paling lemah KONTRA adalah: 'gawai terbukti menjadi distraksi utama — siswa mengecek ponsel setiap 3 menit' — ini paling lemah karena tidak didukung data.",
+         "Argumen paling lemah KONTRA adalah: 'ketergantungan gawai mengurangi kemampuan berpikir mandiri' — meski ada logikanya, argumen ini tidak disertai data kuantitatif dalam teks sehingga tergolong klaim umum yang perlu dibuktikan lebih lanjut.",
+         "Argumen paling lemah KONTRA adalah: 'cyberbullying meningkat' — ini tidak relevan dengan konteks sekolah.",
+         "Semua argumen KONTRA sama kuatnya dan tidak ada yang lemah."],
+   jawaban:"B",
+   pembahasan:["Argumen yang kuat = disertai data/fakta yang terukur.","'Mengecek ponsel setiap 3 menit' (Soal 14) = didukung data penelitian → KUAT.","'Kesenjangan sosial' dan 'cyberbullying' = isu nyata tapi sulit diukur langsung → sedang.","'Ketergantungan mengurangi berpikir mandiri' = klaim umum tanpa data kuantitatif dalam teks → paling lemah/perlu dikritisi lebih lanjut."],
+   jawabanFinal:"✅ Jawaban: B"}
+
+];
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let current = 0;
+let answers = new Array(soalData.length).fill(null);
+let submitted = false;
+let timeLeft = 90 * 60;
+let timerInterval;
+
+// ═══════════════════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════════════════
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = String(Math.floor(timeLeft/60)).padStart(2,'0');
+    const s = String(timeLeft%60).padStart(2,'0');
+    document.getElementById('timer').textContent = `${m}:${s}`;
+    if(timeLeft <= 300) document.getElementById('timer').classList.add('urgent');
+    if(timeLeft <= 0) { clearInterval(timerInterval); submitAll(); }
+  }, 1000);
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATOR
+// ═══════════════════════════════════════════════════════
+function buildNavigator() {
+  const grid = document.getElementById('nav-grid');
+  let html = '';
+  soalData.forEach((s,i) => {
+    const cls = s.tipe==='pgk'?'pgk':s.tipe==='bs'?'bs-type':'';
+    html += `<button class="nav-btn ${cls}" id="nav-${i}" onclick="goTo(${i})">${i+1}</button>`;
+  });
+  grid.innerHTML = html;
+}
+
+function updateNavigator() {
+  const done = soalData.filter((s,i)=>isAnswered(s,answers[i])).length;
+  document.getElementById('progress-text').textContent = `Soal ${current+1} dari ${soalData.length}`;
+  document.getElementById('answered-count').textContent = `${done} dijawab`;
+  const pct = ((current+1)/soalData.length)*100;
+  document.getElementById('progress-fill').style.width = pct+'%';
+  soalData.forEach((s,i) => {
+    const btn = document.getElementById(`nav-${i}`);
+    btn.classList.remove('answered','active');
+    if(i===current) btn.classList.add('active');
+    else if(isAnswered(s,answers[i])) btn.classList.add('answered');
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER SOAL
+// ═══════════════════════════════════════════════════════
+function goTo(idx) {
+  current = idx;
+  renderSoal();
+  updateNavigator();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderSoal() {
+  const s = soalData[current];
+  const card = document.getElementById('soal-card');
+  const teks = teksData[s.teksKey];
+  const tipeBadge = {pg:'🔵 PG Biasa',pgk:'🟡 PG Kompleks',bs:'🟢 Benar/Salah'};
+  const tipeClass = {pg:'tipe-pg',pgk:'tipe-pgk',bs:'tipe-bs'};
+
+  let html = `<div class="soal-meta">
+    <span class="soal-num">No. ${s.no}</span>
+    <span class="tipe-badge ${tipeClass[s.tipe]}">${tipeBadge[s.tipe]}</span>
+  </div>`;
+
+  if(teks) {
+    html += `<div class="teks-box">
+      <div style="font-size:10px;color:#4338ca;font-weight:700;margin-bottom:6px">${teks.label}</div>
+      ${teks.isi}
+    </div>`;
+  }
+
+  if(s.instruksi) html += `<div class="instruksi">⚠️ ${s.instruksi}</div>`;
+  if(s.tanya) html += `<div class="pertanyaan">${s.tanya.replace(/\n/g,'<br>')}</div>`;
+
+  if(s.tipe==='pg') {
+    const labels=['A','B','C','D'];
+    html += `<div class="options">`;
+    s.opsi.forEach((o,i) => {
+      const lbl=labels[i], sel=answers[current]===lbl;
+      html += `<button class="option-btn ${sel?'selected':''} ${submitted?'disabled':''}" onclick="selectPG('${lbl}')">
+        <span class="opt-label">${lbl}</span><span>${o}</span></button>`;
+    });
+    html += `</div>`;
+  } else if(s.tipe==='pgk') {
+    const labels=['A','B','C','D'];
+    const curAns=answers[current]||[];
+    html += `<div class="options">`;
+    s.opsi.forEach((o,i) => {
+      const lbl=labels[i], sel=curAns.includes(lbl);
+      html += `<button class="option-btn pgk-opt ${sel?'selected':''} ${submitted?'disabled':''}" onclick="selectPGK('${lbl}')">
+        <span class="opt-label">${sel?'✓':lbl}</span><span>${o}</span></button>`;
+    });
+    html += `</div>`;
+  } else if(s.tipe==='bs') {
+    const curAns=answers[current]||{};
+    html += `<table class="bs-table"><thead><tr><th>#</th><th>Pernyataan</th><th>Benar</th><th>Salah</th></tr></thead><tbody>`;
+    s.pernyataan.forEach(p => {
+      const v=curAns[p.label]||'';
+      const dis=submitted?'disabled':'';
+      html += `<tr><td class="bs-label">${p.label}</td>
+        <td>${p.teks}</td>
+        <td><div class="bs-radio benar"><input type="radio" name="bs-${current}-${p.label}" id="bs-${current}-${p.label}-B" value="Benar" ${v==='Benar'?'checked':''} ${dis} onchange="selectBS('${p.label}','Benar')"><label for="bs-${current}-${p.label}-B">✓</label></div></td>
+        <td><div class="bs-radio salah"><input type="radio" name="bs-${current}-${p.label}" id="bs-${current}-${p.label}-S" value="Salah" ${v==='Salah'?'checked':''} ${dis} onchange="selectBS('${p.label}','Salah')"><label for="bs-${current}-${p.label}-S">✗</label></div></td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+
+  if(submitted) html += renderPembahasan(s);
+  card.innerHTML = html;
+
+  const actions = document.getElementById('actions');
+  let actHtml = '';
+  if(!submitted) {
+    actHtml += `<button class="btn btn-outline" onclick="goTo(${Math.max(0,current-1)})" ${current===0?'disabled':''}>← Sebelumnya</button>`;
+    actHtml += `<button class="btn btn-primary" onclick="goTo(${Math.min(soalData.length-1,current+1)})" ${current===soalData.length-1?'disabled':''}>Selanjutnya →</button>`;
+    actHtml += `<button class="btn btn-accent" onclick="confirmSubmit()" style="margin-left:auto">🏁 Kumpulkan</button>`;
+  } else {
+    actHtml += `<button class="btn btn-outline" onclick="goTo(${Math.max(0,current-1)})" ${current===0?'disabled':''}>← Sebelumnya</button>`;
+    actHtml += `<button class="btn btn-primary" onclick="goTo(${Math.min(soalData.length-1,current+1)})" ${current===soalData.length-1?'disabled':''}>Selanjutnya →</button>`;
+  }
+  actions.innerHTML = actHtml;
+}
+
+function renderPembahasan(s) {
+  let html = `<div class="pembahasan show"><div class="pemb-header">💡 Pembahasan</div>`;
+  if(s.tipe!=='bs') {
+    if(s.pembahasan) s.pembahasan.forEach(l => { html += `<div class="step">${l}</div>`; });
+    if(s.jawabanFinal) html += `<div class="jawaban-final">${s.jawabanFinal}</div>`;
+  } else {
+    s.pernyataan.forEach(p => {
+      const cls = p.jawaban.toLowerCase()==='benar'?'benar':'salah';
+      html += `<div class="bs-pemb-row"><span class="bs-pemb-label">${p.label}.</span><span class="bs-pemb-jawaban ${cls}">${p.jawaban.toUpperCase()}</span>${p.pemb}</div>`;
+    });
+  }
+  html += `</div>`;
+  return html;
+}
+
+// ═══════════════════════════════════════════════════════
+// ANSWER SELECTION
+// ═══════════════════════════════════════════════════════
+function selectPG(lbl) {
+  if(submitted) return;
+  answers[current] = lbl;
+  updateNavigator(); renderSoal();
+}
+function selectPGK(lbl) {
+  if(submitted) return;
+  if(!answers[current]) answers[current] = [];
+  const arr = answers[current];
+  const idx = arr.indexOf(lbl);
+  if(idx>-1) arr.splice(idx,1); else arr.push(lbl);
+  if(arr.length===0) answers[current]=null;
+  updateNavigator(); renderSoal();
+}
+function selectBS(pLabel, val) {
+  if(submitted) return;
+  if(!answers[current]) answers[current]={};
+  answers[current][pLabel] = val;
+  updateNavigator();
+}
+
+// ═══════════════════════════════════════════════════════
+// SUBMIT & SCORE
+// ═══════════════════════════════════════════════════════
+function confirmSubmit() {
+  const done = soalData.filter((s,i)=>isAnswered(s,answers[i])).length;
+  const unanswered = soalData.length - done;
+  if(unanswered>0 && !confirm(`Masih ada ${unanswered} soal yang belum dijawab.\nYakin ingin mengumpulkan?`)) return;
+  submitAll();
+}
+
+function isAnswered(s, a) {
+  if(!a) return false;
+  if(s.tipe==='pg') return typeof a === 'string';
+  if(s.tipe==='pgk') return Array.isArray(a) && a.length > 0;
+  if(s.tipe==='bs') return s.pernyataan.every(p => a[p.label]);
+  return false;
+}
+function isCorrect(s, a) {
+  if(!isAnswered(s,a)) return false;
+  if(s.tipe==='pg') return a === s.jawaban;
+  if(s.tipe==='pgk') { const sort=arr=>[...arr].sort().join(','); return sort(a)===sort(s.jawaban); }
+  if(s.tipe==='bs') return s.pernyataan.every(p => a[p.label] === p.jawaban);
+  return false;
+}
+function calculateScore() {
+  let correct=0, skip=0, wrong=0;
+  soalData.forEach((s,i) => {
+    const a=answers[i];
+    if(!isAnswered(s,a)) skip++;
+    else if(isCorrect(s,a)) correct++;
+    else wrong++;
+  });
+  return {correct, wrong, skip};
+}
+
+function drawDonut(canvasId, correct, wrong, skip, total, score) {
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const size = canvas.offsetWidth;
+  canvas.width = size * dpr;
+  canvas.height = size * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const cx = size/2, cy = size/2;
+  const r = size*0.36, lineW = size*0.13;
+  const segs = [[correct,'#059669'],[wrong,'#ef4444'],[skip,'#cbd5e1']].filter(s=>s[0]>0);
+  const tau = 2*Math.PI;
+  let startAngle = -Math.PI/2;
+  if(segs.length===0){
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,tau); ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=lineW; ctx.stroke();
+  } else {
+    segs.forEach(([val,color])=>{
+      const sweep=(val/total)*tau;
+      ctx.beginPath(); ctx.arc(cx,cy,r,startAngle,startAngle+sweep);
+      ctx.strokeStyle=color; ctx.lineWidth=lineW; ctx.lineCap='butt'; ctx.stroke();
+      startAngle+=sweep;
+    });
+  }
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#0d1b3e';
+  ctx.font=`800 ${size*0.17}px 'JetBrains Mono',monospace`;
+  ctx.fillText(score,cx,cy-size*0.04);
+  ctx.font=`600 ${size*0.08}px 'Plus Jakarta Sans',sans-serif`;
+  ctx.fillStyle='#64748b'; ctx.fillText('/ 100',cx,cy+size*0.09);
+}
+
+function submitAll() {
+  clearInterval(timerInterval);
+  submitted = true;
+  examActive = false;
+  document.getElementById('soal-area').style.display='none';
+  document.getElementById('nav-grid').parentElement.style.display='none';
+  document.getElementById('lock-badge').style.display='none';
+
+  const {correct,wrong,skip} = calculateScore();
+  const score = Math.round((correct/soalData.length)*100);
+
+  let emoji,predikat,pc;
+  if(score>=90){emoji='🏆';predikat='Luar Biasa!';pc='#065f46';}
+  else if(score>=75){emoji='🌟';predikat='Sangat Bagus!';pc='#1d4ed8';}
+  else if(score>=60){emoji='👍';predikat='Cukup Baik';pc='#b45309';}
+  else if(score>=40){emoji='📚';predikat='Perlu Belajar Lagi';pc='#dc2626';}
+  else{emoji='💪';predikat='Jangan Menyerah!';pc='#7c3aed';}
+
+  const rs = document.getElementById('result-screen');
+  rs.style.display='block';
+  rs.innerHTML = `
+    <div class="result-emoji">${emoji}</div>
+    <div class="result-title">Latihan Selesai!</div>
+    <div class="result-sub">USP Bahasa Indonesia – SMP GIKI 1 Surabaya – 40 Soal</div>
+    <div class="score-big" style="color:#4338ca">${score}</div>
+    <div class="score-label">dari 100 poin</div>
+    <span class="predikat" style="background:${pc}20;color:${pc};border:2px solid ${pc}40">${predikat}</span>
+
+    <div class="donut-section">
+      <div class="donut-section-title">Laporan Skor</div>
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="donut-container">
+          <canvas id="donut-canvas" style="width:100%;height:100%;display:block;"></canvas>
+        </div>
+        <div class="donut-legend">
+          <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#059669"></div>Benar: <b style="color:#059669">${correct}</b></div>
+          <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#ef4444"></div>Salah: <b style="color:#ef4444">${wrong}</b></div>
+          <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#cbd5e1"></div>Belum Dijawab: <b style="color:#64748b">${skip}</b></div>
+        </div>
+        <div class="donut-total">Total Soal: <b>${soalData.length}</b></div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box correct-box"><div class="stat-num">${correct}</div><div class="stat-lbl">✅ Benar</div></div>
+      <div class="stat-box wrong-box"><div class="stat-num">${wrong}</div><div class="stat-lbl">❌ Salah</div></div>
+      <div class="stat-box skip-box"><div class="stat-num">${skip}</div><div class="stat-lbl">⏭ Dilewati</div></div>
+    </div>
+
+    ${violationCount > 0 ? `<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:10px;padding:10px 14px;margin-bottom:20px;font-size:13px;color:#856404">
+      ⚠️ Kamu tercatat melakukan <b>${violationCount} pelanggaran</b> keluar halaman selama ujian.
+    </div>` : ''}
+
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="showReview()">📋 Lihat Pembahasan</button>
+      <button class="btn btn-accent" onclick="location.reload()">🔄 Ulangi Latihan</button>
+    </div>`;
+
+  window.scrollTo({top:0,behavior:'smooth'});
+  requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ drawDonut('donut-canvas',correct,wrong,skip,soalData.length,score); }); });
+}
+
+function showReview() {
+  const rev = document.getElementById('review-section');
+  rev.style.display='block';
+  let html=`<h2 style="font-size:18px;font-weight:800;color:var(--navy);margin-bottom:16px">📋 Review Pembahasan Lengkap</h2>`;
+  soalData.forEach((s,i) => {
+    const a=answers[i];
+    let status='skip';
+    if(isAnswered(s,a)) status=isCorrect(s,a)?'correct':'wrong';
+    const tipeBadge={pg:'PG Biasa',pgk:'PG Kompleks',bs:'Benar/Salah'};
+    html+=`<div class="review-item ${status}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span class="soal-num">No. ${s.no}</span>
+        <span class="tipe-badge tipe-${s.tipe}" style="font-size:10px">${tipeBadge[s.tipe]}</span>
+        <span style="margin-left:auto;font-size:12px;font-weight:700;color:${status==='correct'?'var(--emerald)':status==='wrong'?'var(--red)':'var(--muted)'}">
+          ${status==='correct'?'✅ Benar':status==='wrong'?'❌ Salah':'⏭ Dilewati'}</span>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px">${s.tanya?s.tanya.replace(/\n/g,'<br>'):''}</div>
+      ${renderPembahasan(s)}
+    </div>`;
+  });
+  rev.innerHTML=html;
+  rev.scrollIntoView({behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+buildNavigator();
+updateNavigator();
+renderSoal();
+startTimer();
+</script>
+</body>
+</html>
